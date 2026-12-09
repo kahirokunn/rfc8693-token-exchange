@@ -1834,7 +1834,7 @@ B  iat 1796817630   12:00:30 UTC
 <div class="sg-design-grid">
 <article class="sg-choice"><h5>アプリに委任する操作を絞りたい</h5><p>API の開発者が <code>inventory.read</code> を「在庫の読み取り」と定義し、発行者に登録します。注文 API はこの scope を要求し、Keycloak が発行設定に従って付与します。在庫 API は、届いた B に必要な scope があるかを<b>リクエストごとに</b>確認します。</p></article>
 <article class="sg-choice"><h5>所属が同じ人に、同じ操作を許したい</h5><p>管理者が Keycloak で Alice を <code>pod-readers</code> に加えます。クラスタ管理者は、そのグループに <code>team-a</code> の Pod 一覧を許す Role を結び付けます。所属を決める人と、その所属に何を許すかを決める人は別でも構いません。</p></article></div>
-<div class="sg-policy"><p><b>同じ API で両方を使うこともできます。</b> 例えば、西倉庫の担当者をグループで管理する設計なら、在庫 API は、検証済みの B に <code>scope</code> として <code>inventory.read</code> があり、かつ <code>groups</code> に西倉庫の担当グループがあるときに許可できます。その場合は Keycloak が <b>B 自体に所属を載せる設定</b>も必要です。このガイドの在庫 API は担当をアプリの表で管理するため、B に <code>groups</code> は要りません。</p></div>
+<div class="sg-policy"><p><b>同じ API で両方を使うこともできます。</b> 例えば、西倉庫の担当者をグループで管理する設計なら、在庫 API は、検証済みの B に <code>scope</code> として <code>inventory.read</code> があり、かつ <code>groups</code> に西倉庫の担当グループがあるときに許可できます。その場合は Keycloak が <b>B 自体に所属を載せる設定</b>も必要です。このガイドの在庫 API は担当をアプリの表で管理するため、B に <code>groups</code> は要りません。<a href="#kc-exchange-members" data-show-tab="t-config">Keycloak が B の発行時に所属を調べる漫画</a></p></div>
 <details class="authz-config"><summary>scope 名やグループ名は自由？　リクエストに書けば使える？</summary>
 <p><b>名前と利用条件は、発行者と受け手の間でそろえます。</b> OAuth 2.0 は <code>scope</code> の要求と付与の仕組みを定めています。<code>inventory.read</code> はアプリが付けた名前です。クライアントは希望する範囲を送れますが、実際にどこまで認めるかは発行者が決めます。OIDC のログイン要求で使う <code>openid</code> のように、仕様で名前と意味が決まっている scope もあります。<a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3">OAuth 2.0 の scope</a> · <a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html#AuthRequest">OIDC の認証要求</a></p>
 <p><b>グループ名は所属を管理する側が決めます。</b> OIDC Core は、すべての ID token に <code>groups</code> を要求していません。この例では Keycloak の Group Membership マッパーが Alice の所属を文字列の配列にし、Kubernetes が <code>groups</code> をグループ名として読みます。<code>groups</code> は JWT access token で所属を伝える claim としても規定されています。<a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html#IDToken">OIDC の ID token</a> · <a href="https://www.rfc-editor.org/rfc/rfc9068.html#section-2.2.3.1">JWT access token の groups</a> · <a href="https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens">Kubernetes の claim の対応付け</a></p>
@@ -2352,7 +2352,7 @@ form = urlencode({
 }
 </style>
 <h3 id="kc-rule-title">注文 API に、在庫を読ませたい</h3>
-<p class="kr-intro">注文を受けたアプリが、Alice の代わりに在庫を調べます。Keycloak の管理者として、誰に何を許すかを漫画で見てみましょう。</p>
+<p class="kr-intro">注文を受けたアプリが、Alice の代わりに在庫を調べます。Keycloak の管理者として、誰に何を許すかを漫画で見てみましょう。 <a href="#kc-exchange-members" data-show-tab="t-config">誰の注文なら在庫用の B が出る？</a></p>
 <figure id="kc-rule-film" aria-labelledby="kc-rule-film-title">
 <figcaption id="kc-rule-film-title">Alice の注文と、2 枚のトークン</figcaption>
 <div id="exchange-workshop" data-scene="done"><style>#kc-rule-film{border:2px solid #27334a;border-radius:12px 7px 12px 7px;box-shadow:3px 4px #cfc9b8;background:#fffaf0;color:#233047;margin:.65rem 0 1.15rem;isolation:isolate;overflow:hidden;min-width:0}
@@ -2557,9 +2557,9 @@ form = urlencode({
 <div class="ew-nextline" hidden><button type="button" data-ew-next>次のコマへ</button></div>
 <details class="ew-reference"><summary>この設定を Keycloak と Terraform で見る</summary><p><b>Client scopes</b> で <code>inventory.read</code> を作ります。Audience mapper の <b>Included Client Audience</b> に <code>inventory-api</code> を指定し、<b>Add to access token</b> を On、<b>Add to ID token</b> を Off にします。<b>Include in token scope</b> を On にすると、B の <code>scope</code> に <code>inventory.read</code> も載ります。 <a href="#kc-tf-audience" data-show-tab="t-terraform">B の scope と宛先を決める設定</a></p></details>
 </section><section id="kc-rule-scene-4" class="ew-panel" data-ew-panel="assigned" aria-labelledby="kc-rule-scene-4-title">
-<div class="ew-speaks"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><div class="ew-speech"><small>Keycloak</small><h4 id="kc-rule-scene-4-title">「在庫を読む B をください」と言えるようにするのは誰？</h4></div></div>
+<div class="ew-speaks"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><div class="ew-speech"><small>Keycloak</small><h4 id="kc-rule-scene-4-title">「在庫を読む B をください」と頼めるのはどのアプリ？</h4></div></div>
 <p class="ew-setup">発行する B の中身はできました。最後に、この発行設定を選べるアプリを決めます。</p>
-<div class="ew-answers" hidden role="group" aria-label="「在庫を読む B をください」と言えるようにするのは誰？"><button class="ew-answer" type="button" data-ew-answer="false" aria-pressed="false"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg>在庫 API</button><button class="ew-answer" type="button" data-ew-answer="true" aria-pressed="false"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg>注文 API</button></div>
+<div class="ew-answers" hidden role="group" aria-label="「在庫を読む B をください」と頼めるのはどのアプリ？"><button class="ew-answer" type="button" data-ew-answer="false" aria-pressed="false"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg>在庫 API</button><button class="ew-answer" type="button" data-ew-answer="true" aria-pressed="false"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg>注文 API</button></div>
 <p class="ew-response" data-ew-feedback aria-live="polite"></p>
 <p class="ew-response" data-ew-right>注文 API が「在庫の読み取り」を選べるようになりました。これで在庫用の B を頼めます。</p><template data-ew-wrong>在庫 API に割り当てると、この設定を選べるのは在庫 API 自身です。B を頼む注文 API に割り当ててみましょう。</template>
 <div class="ew-nextline" hidden><button type="button" data-ew-next>できた設定を見る</button></div>
@@ -2568,7 +2568,7 @@ form = urlencode({
 <section id="kc-rule-finish" class="ew-panel" data-ew-panel="done" aria-labelledby="ew-done-title">
 <div class="ew-speaks"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><div class="ew-speech"><small>注文 API</small><h4 id="ew-done-title">これで、Alice の代わりに在庫を読みに行ける！</h4></div></div>
 <div class="ew-finish-lines"><span>A を見せる相手は <b>注文 API</b></span><span>B を頼むのは <b>注文 API</b>、B を見せる相手は <b>在庫 API</b></span></div>
-<p class="ew-setup">Keycloak は管理者が用意した設定を、あとで Alice のログインや注文 API からの交換要求が届いたときに使います。 <a href="#kc-rule-wiring" data-show-tab="t-config">この 4 コマを実際の設定名で見る</a></p>
+<p class="ew-setup">Keycloak は管理者が用意した設定を、あとで Alice のログインや注文 API からの交換要求が届いたときに使います。 <a href="#kc-rule-wiring" data-show-tab="t-config">この 4 コマを実際の設定名で見る</a> · <a href="#kc-exchange-members" data-show-tab="t-config">次の漫画で Alice と Bob の注文を比べる</a></p>
 <div class="ew-start" hidden><button type="button" data-ew-again>はじめから読む</button></div>
 </section>
 <div class="ew-player" hidden><div class="ew-tracks"><button type="button" data-ew-back>← 戻る</button><button type="button" data-ew-play>▶ 自動で見る</button></div><span class="ew-counter" aria-live="off"></span></div>
@@ -2755,6 +2755,281 @@ form = urlencode({
 <dt>別の CLI が取得した access token は、必ず拒否される？</dt><dd>この構成では、交換元を <code>portal-cli</code> 一つに限定する設定はしていません。依頼元とは別の client が取得した A について、Keycloak は A の宛先に、認証済みの依頼元 <code>orders-bff</code> が含まれるかを調べます。同じ realm の別の CLI で取得したトークンも、注文 API 宛てならこのチェックを通ります。</dd>
 <dt>注文 API が <code>audience=billing-api</code> と書けば、請求 API 用にも発行できる？</dt><dd>登録済みの請求 API があっても、この例の注文 API の発行設定が作る候補にその ID はありません。リクエストの <code>audience</code> で候補にない宛先を指定すると Keycloak は交換を拒否します。在庫を読む操作を実際に許すかは、B を受け取った在庫 API が判断します。</dd></dl>
 <p class="source-links"><a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java#L231-L254">元の A と依頼元を照合する処理</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java#L433-L441">候補にない宛先を拒否する処理</a></p></details>
+<section id="kc-exchange-members" aria-labelledby="kg-title">
+<style>
+#kc-exchange-members{--kg-ink:#25334a;--kg-edge:#bdb4a4;color:var(--kg-ink);margin:1.35rem 0;min-width:0}
+#kc-exchange-members [hidden]{display:none!important}
+#kc-exchange-members h4,#kc-exchange-members h5,#kc-exchange-members figcaption{color:var(--kg-ink);line-height:1.4}
+#kc-exchange-members p{line-height:1.65}
+#kc-exchange-members .kg-book{border:2px solid var(--kg-ink);border-radius:10px 6px 12px 6px;overflow:hidden;background:#fffaf0;box-shadow:3px 4px #d7d0be}
+#kc-exchange-members .kg-book h4{margin:0;padding:.72rem 1rem;background:#22354a;color:white;font-size:clamp(1.05rem,2.1vw,1.35rem)}
+#kc-exchange-members .kg-intro{margin:.65rem 1rem}
+#kc-exchange-members .kg-stage-wrap{display:grid;grid-template-columns:minmax(10.5rem,.52fr) minmax(0,1.48fr);gap:.85rem;align-items:start;padding:.15rem .9rem .9rem}
+#kc-exchange-members fieldset{min-width:0;margin:0 0 .55rem;padding:0;border:0}
+#kc-exchange-members legend{font-size:.84rem;font-weight:750;padding:0;margin:0 0 .25rem}
+#kc-exchange-members button{font:inherit;line-height:1.35;cursor:pointer}
+#kc-exchange-members .kg-options{display:grid;gap:.28rem}
+#kc-exchange-members .kg-options button{color:var(--kg-ink);border:1px solid #8a8490;border-radius:6px;text-align:left;padding:.46rem .6rem;font-weight:680;background:#fffdf7}
+#kc-exchange-members .kg-options button[aria-pressed=true]{background:#284e53;color:white;border-color:#284e53;box-shadow:inset 3px 0 #ffc666}
+#kc-exchange-members .kg-options button small{display:block;font-size:.74rem;font-weight:500}
+#kc-exchange-members button:focus-visible{outline:3px solid #a84400;outline-offset:2px}
+#kc-exchange-members .kg-scene{min-width:0;border:2px solid var(--kg-ink);border-radius:6px 11px 7px 11px;overflow:hidden;background:#fffdf9;position:relative}
+#kc-exchange-members .kg-caption{display:flex;align-items:baseline;gap:.45rem;background:#f2ead9;color:#3d4551;padding:.36rem .62rem;font-size:.83rem;font-weight:700}
+#kc-exchange-members .kg-count{font:700 .74rem/1.3 ui-monospace,monospace;background:#354450;color:white;padding:.16rem .34rem;border-radius:4px;white-space:nowrap}
+#kc-exchange-members .kg-bubble{position:relative;display:table;max-width:calc(100% - 1.6rem);font-weight:750;font-size:clamp(.95rem,1.8vw,1.16rem);margin:.65rem auto 0;background:#fff;border:1.6px solid #384459;border-radius:12px 14px 12px 8px;padding:.38rem .78rem;text-align:center;box-sizing:border-box;z-index:1}
+#kc-exchange-members .kg-bubble:after{content:"";position:absolute;left:24%;bottom:-6px;background:white;width:8px;height:8px;border:solid #384459;border-width:0 1.6px 1.6px 0;transform:skew(-17deg) rotate(45deg)}
+#kc-exchange-members .kg-drawing{background:radial-gradient(ellipse at 18% 72%,#f9eac8,transparent 32%),radial-gradient(ellipse at 80% 70%,#e9e5f3,transparent 32%),#fffdf9}
+#kc-exchange-members .kg-drawing>svg{display:block;max-width:26rem;width:100%;height:auto;margin:0 auto}
+#kc-exchange-members .kg-name{font:700 12px system-ui,sans-serif;text-anchor:middle;fill:#25334a}
+#kc-exchange-members .kg-evidence{padding:.48rem .7rem;border-top:1px dashed var(--kg-edge);margin:0;font-size:.88rem;overflow-wrap:anywhere}
+#kc-exchange-members .kg-route{stroke:#665e59;stroke-width:2.2;stroke-dasharray:5 4;fill:none}
+#kc-exchange-members .kg-board{margin:.9rem 0 0;padding:.75rem .85rem;border:1px solid var(--kg-edge);border-radius:8px;background:#fffdf7;overflow-wrap:anywhere}
+#kc-exchange-members .kg-board>figcaption{font-size:1rem;font-weight:750;margin:0 0 .5rem}
+#kc-exchange-members .kg-board code{font:700 .86rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#kc-exchange-members .kg-root,#kc-exchange-members .kg-scope{font-size:.87rem;display:flex;gap:.2rem .6rem;align-items:baseline;flex-wrap:wrap}
+#kc-exchange-members .kg-root{background:#fff1d3;border:1px solid #b79658;border-radius:5px;padding:.34rem .52rem}
+#kc-exchange-members .kg-nested{margin:.1rem 0 0 .72rem;padding:.25rem 0 0 .68rem;border-left:2px solid #aaa08a}
+#kc-exchange-members .kg-scope{margin:0 0 .4rem}
+#kc-exchange-members .kg-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+#kc-exchange-members .kg-branch{padding:.42rem .55rem;border:1px solid #b8bad2;border-radius:5px;background:#edf0fb;font-size:.85rem;line-height:1.5}
+#kc-exchange-members .kg-branch:nth-child(2){background:#e8f3eb;border-color:#a7baac}
+#kc-exchange-members .kg-branch b,#kc-exchange-members .kg-branch span{display:block}
+#kc-exchange-members .kg-role-path{margin-top:.55rem;padding:.5rem .65rem;background:#f2f7ef;border-left:3px solid #557d69;font-size:.83rem}
+#kc-exchange-members .kg-role-path>div{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .4rem;margin:.35rem 0}
+#kc-exchange-members .kg-role-path span{padding:.13rem .42rem;border-radius:.3rem;background:#fffdf8;border:1px solid #a0b4a6}
+#kc-exchange-members .kg-role-path i{font-style:normal}
+#kc-exchange-members .kg-role-path small{font-size:inherit}
+#kc-exchange-members .kg-caption{flex-wrap:wrap}
+#kc-exchange-members .kg-phase{margin-inline-start:auto;font-size:.76rem;font-weight:650}
+#kc-exchange-members .kg-playing a{align-self:center;padding:.28rem;font-size:.83rem}
+#kc-exchange-members .kg-wire-note{margin:0;padding:.35rem .7rem;background:#f3f5f1;font:600 .77rem/1.55 var(--mono);overflow-wrap:anywhere}
+#kc-exchange-members .kg-playing{display:flex;gap:.35rem;flex-wrap:wrap;margin:.5rem 0 0}
+#kc-exchange-members .kg-playing button{border:1px solid #586275;border-radius:6px;background:#fffdf9;color:var(--kg-ink);padding:.4rem .65rem;font-size:.85rem;font-weight:700}
+#kc-exchange-members .kg-playing [data-kg-play]{background:#253b55;color:white;border-color:#253b55}
+#kc-exchange-members .kg-playing button:disabled{color:#62646c;background:#e8e5dd;opacity:.75;cursor:default}
+#kc-exchange-members .kg-fallback{padding:0 1rem .8rem;font-size:.9rem}
+#kc-exchange-members .kg-fallback p{margin:.33rem 0}
+#kc-exchange-members .kg-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#kc-exchange-members:not(.kg-ready) .kg-stage-wrap{grid-template-columns:1fr}
+@media (prefers-reduced-motion:no-preference){
+  #kc-exchange-members .kg-action .kg-pass{animation:kg-deliver .95s cubic-bezier(.15,.55,.35,1) both}
+  #kc-exchange-members .kg-action .kg-bubble{animation:kg-voice .3s ease-out both}
+  @keyframes kg-deliver{from{transform:translate(-49px,5px) rotate(-9deg)}to{transform:translate(43px,0) rotate(3deg)}}
+  @keyframes kg-voice{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:680px){
+  #kc-exchange-members .kg-stage-wrap{grid-template-columns:1fr;padding:.2rem .55rem .65rem;gap:.55rem}
+  #kc-exchange-members .kg-intro{margin:.5rem .65rem;font-size:.92rem}
+  #kc-exchange-members .kg-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #kc-exchange-members .kg-options button{font-size:.85rem;min-height:2.65rem;padding:.3rem .45rem}
+  #kc-exchange-members fieldset{margin:0 0 .35rem}
+  #kc-exchange-members .kg-branches{grid-template-columns:1fr}
+}
+</style>
+<div class="kg-book">
+<h4 id="kg-title">同じ注文 API でも、Alice の分だけ交換できる？</h4>
+<p class="kg-intro">Alice は倉庫チーム、Bob は別のチーム。二人が同じ商品を注文します。注文 API がログイン時のトークン A を送ったら、Keycloak はどちらの人にも在庫用のトークン B を発行するでしょうか。</p>
+<div class="kg-stage-wrap">
+<div data-kg-controls hidden>
+<fieldset><legend>管理者が選ぶ発行条件</legend><div class="kg-options">
+<button type="button" data-kg-policy="all" aria-pressed="true">所属を問わない<small>教材の Terraform</small></button>
+<button type="button" data-kg-policy="role" aria-pressed="false">倉庫チームだけ<small>ロールの条件を追加</small></button>
+</div></fieldset>
+<fieldset><legend>誰の注文で試す？</legend><div class="kg-options">
+<button type="button" data-kg-user="Alice" aria-pressed="true">Alice<small>倉庫チーム</small></button>
+<button type="button" data-kg-user="Bob" aria-pressed="false">Bob<small>別のチーム</small></button>
+</div></fieldset>
+</div>
+<div>
+<div class="kg-scene">
+<div class="kg-caption"><span class="kg-count" data-kg-count>1 / 4</span><span data-kg-label>注文用 CLI → 注文 API</span><small class="kg-phase" data-kg-phase>ログイン後</small></div>
+<p class="kg-bubble" data-kg-bubble>この商品、まだ在庫はありますか？</p>
+<div class="kg-drawing"><svg viewBox="0 0 300 86" aria-hidden="true" focusable="false">
+<defs><g id="kg-bob-avatar" stroke="#25334a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 54q2-17 22-17t24 17z" fill="#a4c6ef"/><path d="M16 26q-5-23 13-23 22-2 20 22l-4 9-24-1z" fill="#553e35"/><path d="M17 22q11-1 15-10 4 8 15 10l-1 7q-3 13-15 13-11 0-14-13-6 0-5-5t5-2z" fill="#d9a982"/><path d="M22 24h9v5h-9zm12 0h8v5h-8zm-3 2h3m-6 7q4 3 8 0" fill="none"/><path d="M26 40h26l-6 15H21z" fill="#e5e5ea"/><path d="M18 56h32" fill="none"/></g></defs>
+<g data-kg-route><path class="kg-route" d="M77 34h147"/><path d="m217 29 8 5-8 5" fill="none" stroke="#665e59" stroke-width="2.2"/></g>
+<use data-kg-left href="#cc-alice" x="12" y="5"/><use data-kg-right href="#cc-order" x="226" y="5"/>
+<g transform="translate(145 32)"><g class="kg-pass"><use data-kg-package href="#cc-token-a"/><g data-kg-no hidden><rect x="-16" y="-11" width="32" height="22" rx="4" fill="#f8e0d5" stroke="#8c4234" stroke-width="2"/><path d="m-4-4 8 8m0-8-8 8" fill="none" stroke="#8c4234" stroke-width="2.5"/></g></g>
+<g data-kg-stopped hidden><circle r="12" fill="#fff4e8" stroke="#8c4234" stroke-width="2"/><path d="m-4-4 8 8m0-8-8 8" fill="none" stroke="#8c4234" stroke-width="2"/></g></g>
+<text class="kg-name" data-kg-left-name x="44" y="77">Alice の CLI</text><text class="kg-name" data-kg-right-name x="257" y="77">注文 API</text>
+</svg></div>
+<p class="kg-wire-note" data-kg-wire>A　aud=orders-bff</p>
+<p class="kg-evidence" data-kg-evidence>CLI は Alice がブラウザーでログインしたときに、Keycloak から注文 API 宛ての access token A を取得しました。注文と一緒に A を送ります。</p>
+</div>
+<div class="kg-playing" data-kg-buttons hidden>
+<button type="button" data-kg-play>▶ 交換を再生</button>
+<button type="button" data-kg-prev disabled>前のコマ</button>
+<button type="button" data-kg-next>次のコマ</button>
+<a href="#kc-member-curl" data-show-tab="t-config">この交換を curl で見る</a>
+</div>
+</div></div>
+<div class="kg-fallback" data-kg-fallback>
+<p>注文 API が自分の資格情報と利用者の A を Keycloak に送ります。教材の設定では Alice の分も Bob の分も、注文 API が B を受け取ります。</p>
+<p>倉庫チームだけに絞ると、Alice の分は B が出ます。Bob の分は在庫 API を宛先にできず、交換が拒否されます。注文 API は在庫 API を呼びません。</p>
+</div>
+</div>
+<figure class="kg-board"><figcaption>管理者が Keycloak のどこに設定した？</figcaption>
+<div class="kg-root"><code>orders-bff</code><span>管理者が Client authentication と Standard Token Exchange を On にします。</span></div>
+<div class="kg-nested"><div class="kg-scope"><b>↳ Optional で割り当てる client scope</b><code>inventory.read</code></div>
+<div class="kg-branches">
+<div class="kg-branch"><b>Mappers タブ ｜ B をどこで使う？</b><span>Audience mapper の <b style="display:inline">Included Client Audience</b> に <code>inventory-api</code> を指定します。ここに書くのは、新しく発行する B の宛先です。</span></div>
+<div class="kg-branch"><b>Scope タブ ｜ 誰の分に使える？</b><span data-kg-map-rule>教材ではロールの条件はありません。倉庫チームだけに絞るには、管理者が realm ロール <code>inventory-reader</code> を作り、ここでそのロールを指定します。倉庫チームには同じロールを付けます。</span></div>
+</div></div>
+<div class="kg-role-path" data-kg-membership><b>倉庫チームだけに発行するときの設定</b><div><span>Alice</span> <i>所属 →</i> <span>グループ <code>/warehouse</code></span> <i>継承するロール →</i> <span><code>inventory-reader</code></span></div><small>管理者がグループの Role mapping と、上の client scope の Scope タブで同じロールを指定します。</small></div>
+</figure>
+<p class="kg-live" role="status" aria-live="polite" aria-atomic="true"></p>
+<script>
+(() => {
+  const comic = document.getElementById('kc-exchange-members');
+  const find = name => comic.querySelector('[data-kg-' + name + ']');
+  const scene = comic.querySelector('.kg-scene');
+  const live = comic.querySelector('.kg-live');
+  const subjectButtons = Array.from(comic.querySelectorAll('[data-kg-user]'));
+  const policyButtons = Array.from(comic.querySelectorAll('[data-kg-policy]'));
+  let user = 'Alice';
+  let requireRole = false;
+  let frame = 0;
+  let timer = null;
+  function scenes() {
+    const allowed = !requireRole || user === 'Alice';
+    const reason = !requireRole ? '所属の条件がないので、' : 'Alice は倉庫チームから inventory-reader ロールを継承しているので、';
+    return [
+      {label:'注文用 CLI → 注文 API', bubble:'この商品、まだ在庫はありますか？', left:user === 'Alice' ? 'cc-alice' : 'kg-bob-avatar', leftName:user+' の CLI', right:'cc-order', rightName:'注文 API', token:'a', wire:'A　aud=orders-bff', evidence:'CLI は '+user+' がブラウザーでログインしたときに、Keycloak から注文 API 宛ての access token A を取得しました。注文と一緒に A を送ります。'},
+      {label:'注文 API → Keycloak', bubble:user+' の在庫照会です。この A を B に交換してください', left:'cc-order', leftName:'注文 API', right:'cc-keycloak', rightName:'Keycloak', token:'a', wire:'POST → Keycloak　subject_token=A（'+user+'）', evidence:'注文 API は自分の client ID と secret で認証し、'+user+' の A を subject_token として送ります。Keycloak は A が有効で、宛先に orders-bff が含まれることを確かめます。要求は毎回 scope=inventory.read、audience=inventory-api です。'},
+      {label:'Keycloak → 注文 API', bubble:allowed ? user+' の分ですね。在庫 API 宛ての B をどうぞ' : 'Bob の分には、在庫 API 宛ての B を出せません', left:'cc-keycloak', leftName:'Keycloak', right:allowed ? 'cc-order' : 'cc-order-worry', rightName:'注文 API', token:allowed ? 'b' : 'no', wire:allowed ? '200 OK　B　aud=inventory-api　scope=inventory.read' : '400 Bad Request　invalid_request', evidence:allowed ? reason+'Keycloak は inventory.read の mapper を使えます。'+user+' の在庫 API 宛ての B を発行し、注文 API に返します。' : 'Bob は inventory-reader ロールを持っていません。inventory.read の mapper が働かず、この例ではほかに inventory-api を宛先に加える設定もありません。指定された宛先で発行できず、交換を拒否します。'},
+      {label:allowed ? '注文 API → 在庫 API' : '注文 API で終了', bubble:allowed ? user+' の B です。西倉庫の在庫を調べてください' : 'B を受け取れなかった。今回は在庫 API を呼べない', left:allowed ? 'cc-order' : 'cc-order-worry', leftName:'注文 API', right:'cc-warehouse-yes', rightName:'在庫 API', token:allowed ? 'b' : 'stop', wire:allowed ? 'GET → 在庫 API　Authorization: Bearer B' : '在庫 API へのリクエスト　0 回', evidence:allowed ? '注文 API が B を送ると、在庫 API は署名・発行者・期限と、自分宛ての B に inventory.read があることを確認します。西倉庫の在庫を返すかは、在庫 API が '+user+' の担当倉庫を調べて決めます。' : 'Keycloak が交換を拒否したので B は発行されません。在庫 API にリクエストは届かず、倉庫の閲覧権限を調べる段階にも進みません。'}
+    ];
+  }
+  function stop() { clearTimeout(timer); timer = null; }
+  function render(announce) {
+    const item = scenes()[frame];
+    find('count').textContent = (frame + 1) + ' / 4';
+    find('membership').hidden = !requireRole;
+    find('phase').textContent = ['ログイン後','RFC 8693 の要求','Keycloak の発行判定',item.token === 'stop' ? '交換が終了' : 'アプリの認可'][frame];
+    ['label','bubble','wire','evidence'].forEach(name => { find(name).textContent = item[name]; });
+    find('left-name').textContent = item.leftName;
+    find('right-name').textContent = item.rightName;
+    find('left').setAttribute('href','#'+item.left);
+    find('right').setAttribute('href','#'+item.right);
+    find('package').setAttribute('href',item.token === 'a' || item.token === 'b' ? '#cc-token-'+item.token : '');
+    find('package').style.display = item.token === 'a' || item.token === 'b' ? '' : 'none';
+    find('no').style.display = item.token === 'no' ? 'inline' : 'none';
+    find('stopped').style.display = item.token === 'stop' ? 'inline' : 'none';
+    find('route').style.visibility = item.token === 'stop' ? 'hidden' : 'visible';
+    find('right').style.opacity = item.token === 'stop' ? '.48' : '1';
+    subjectButtons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.kgUser === user)));
+    policyButtons.forEach(button => button.setAttribute('aria-pressed',String((button.dataset.kgPolicy === 'role') === requireRole)));
+    find('prev').disabled = frame === 0;
+    find('next').disabled = frame === 3;
+    find('play').textContent = timer !== null ? 'Ⅱ 一時停止' : frame === 3 ? '↻ もう一度再生' : frame === 0 ? '▶ 交換を再生' : '▶ 続きから再生';
+    scene.classList.remove('kg-action');
+    void scene.offsetWidth;
+    scene.classList.add('kg-action');
+    if (announce) live.textContent = [user+'・'+(requireRole ? '倉庫チームだけ' : '所属を問わない'),(frame+1)+' コマ目',item.label,item.bubble].join('。');
+  }
+  function schedule() {
+    timer = setTimeout(() => {
+      frame++;
+      if (frame === 3) stop(); else schedule();
+      render(true);
+    }, 4800);
+  }
+  function comparison() { stop(); frame=2; render(true); }
+  policyButtons.forEach(button => button.addEventListener('click', () => {
+    requireRole = button.dataset.kgPolicy === 'role';
+    find('map-rule').textContent = requireRole
+      ? '管理者が realm ロール inventory-reader を作り、このタブで指定します。このロールを持つ人の分だけ、同じ client scope の mapper が働きます。'
+      : 'ロールの条件なし。注文 API は、倉庫チームの Alice の分にも別のチームの Bob の分にも、この client scope を使えます。';
+    comparison();
+  }));
+  subjectButtons.forEach(button => button.addEventListener('click', () => { user = button.dataset.kgUser; comparison(); }));
+  find('prev').addEventListener('click', () => { stop(); frame--; render(true); });
+  find('next').addEventListener('click', () => { stop(); frame++; render(true); });
+  find('play').addEventListener('click', () => {
+    if (timer !== null) stop();
+    else { if(frame === 3) frame = 0; schedule(); }
+    render(true);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer !== null) { stop(); render(false); } });
+  ['no','stopped'].forEach(name => find(name).removeAttribute('hidden'));
+  find('controls').hidden = false;
+  find('buttons').hidden = false;
+  find('fallback').hidden = true;
+  comic.classList.add('kg-ready');
+  render(false);
+})();
+</script>
+</section>
+
+<style>
+#kc-member-reference{margin:.5rem 0 1.2rem}
+#kc-member-reference details{background:#fffdf6;border:1px solid #c4bead;border-radius:8px;padding:.7rem .9rem}
+#kc-member-reference .member-scope-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.85rem 0}
+#kc-member-reference figure{margin:0;padding:.65rem .85rem;background:#fff8ed;border:1px solid #d2bea6;border-top:4px solid #b54c22;border-radius:6px}
+#kc-member-reference figure+figure{border-color:#afbed6;border-top-color:#35588c;background:#f1f5fe}
+#kc-member-reference figure figcaption{font-weight:750}
+#kc-member-reference figure p{margin:.4rem 0}
+#kc-member-reference figure code{font-size:.88em}
+#kc-member-reference .member-sequence{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-size:.91em}
+#kc-member-reference .member-sequence>span{display:inline-flex;align-items:center}
+#kc-member-reference .member-scope-test{margin:.8rem 0;min-width:0;padding:.6rem .85rem;border:1px solid #c2b7a4;border-radius:.55rem;background:#fffaf0}
+#kc-member-reference .member-scope-test legend{font-weight:750;font-size:.95rem}
+#kc-member-reference .member-scope-test label{display:inline-flex;align-items:center;flex-wrap:wrap;max-width:100%;gap:.3rem;padding:.28rem .55rem;margin:.15rem .25rem .15rem 0;cursor:pointer;border:1px solid #bdb5a8;border-radius:.35rem;background:#fff}
+#kc-member-reference .member-scope-test input{accent-color:#284e53}
+#kc-member-reference .member-scope-test label:has(:checked){border-color:#284e53;background:#edf5f3}
+#kc-member-reference .member-probe{display:block;border-left:.25rem solid #aa4d38;margin:.45rem 0 0;padding:.4rem .7rem;background:#fff0e8}
+#kc-member-reference .member-probe-ok{border-color:#3c795b;background:#ecf6ec}
+#kc-member-reference .member-probe code{overflow-wrap:anywhere}
+#kc-member-reference .member-scope-test:has(#kc-scope-absent:checked) .member-probe-ok,#kc-member-reference .member-scope-test:has(#kc-scope-present:checked) .member-probe-no{display:none}
+#kc-member-reference .member-command{color:#a7d4ff;font-weight:650}
+#kc-member-reference .member-form{color:#bcebb9}
+#kc-member-reference .member-var{color:#ffcb85}
+#kc-member-reference pre{max-width:100%;font-size:clamp(.76rem,1.4vw,.9rem);padding:.8rem 1rem}
+@media(max-width:630px){#kc-member-reference .member-scope-pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="kc-member-reference">
+<p class="member-sequence"><span><b class="origin-tag origin-spec">OIDC</b> CLI でログイン</span><span><b class="origin-tag origin-spec">OAuth 2.0 ／ RFC 8693</b> 交換の要求と応答</span><span><b class="origin-tag origin-product">Keycloak</b> mapper とロールで発行条件を設定</span></p>
+<details id="kc-member-curl"><summary>注文 API が送る 2 回の curl を見る</summary>
+<p>注文 API が CLI から受け取った access token A を <code>USER_ACCESS_TOKEN_A</code> に入れます。Alice と Bob を入れ替えるときに変わるのはこの値です。<code>ORDERS_BFF_SECRET</code> はどちらのときも注文 API 自身の資格情報です。URL は教材の例です。</p>
+<h4>① Keycloak に A を送り、応答の access_token から B を取り出す</h4>
+<pre tabindex="0" aria-label="Keycloak への交換リクエストのシェル例"><code><span class="member-var">TOKEN_B</span>=$(
+  <span class="member-command">curl</span> --silent --show-error --fail \
+    'https://id.example.com/realms/workshop/protocol/openid-connect/token' \
+    --user "orders-bff:<span class="member-var">${ORDERS_BFF_SECRET}</span>" \
+    --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+    --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:access_token' \
+    --data-urlencode "subject_token=<span class="member-var">${USER_ACCESS_TOKEN_A}</span>" \
+    --data-urlencode '<span class="member-form">scope=inventory.read</span>' \
+    --data-urlencode '<span class="member-form">audience=inventory-api</span>' |
+    <span class="member-command">jq</span> -er '.access_token'
+)</code></pre>
+<h4>② B が届いたら、在庫 API に西倉庫の商品を問い合わせる</h4>
+<pre tabindex="0" aria-label="在庫 API に B を提示するシェル例"><code>if [ -n "<span class="member-var">${TOKEN_B}</span>" ]; then
+  <span class="member-command">curl</span> -H "Authorization: Bearer <span class="member-var">${TOKEN_B}</span>" \
+    'https://inventory.example.com/warehouses/west/items/sku-42/stock'
+fi</code></pre>
+<p>注文 API が B を受け取れても、在庫 API は署名・発行者・期限・宛先を検証し、読み取り scope と利用者の担当倉庫を確認してから在庫数を返します。<a href="#kc-wire-request" data-show-tab="t-wire">交換の HTTP と応答 JSON</a> · <a href="#authz-app-config" data-authz-config>在庫 API の担当者表</a></p>
+</details>
+<details id="kc-member-input-scope"><summary>「A に注文権限があるときだけ」と「B で在庫を読みたい」はどこに書く？</summary>
+<div class="member-scope-pair">
+<figure><figcaption>A を受け取ったときの条件</figcaption><p>「注文できる人の要求だけを受け付けたい」</p><code>A.scope に orders.submit がある？</code><p>注文 API の開発者がこの条件を追加する例です。注文 API は A を検証して scope を調べ、条件を満たしたときだけ Keycloak に交換を頼みます。</p></figure>
+<figure><figcaption>B に付けてほしい操作</figcaption><p>「この注文で在庫を読みたい」</p><code>POST の scope=inventory.read</code><p>注文 API が交換フォームに書きます。Keycloak は注文 API に割り当てた client scope と、利用者がその設定を使えるかを調べて B を発行します。</p></figure>
+</div>
+<p>漫画のグループ判定で Keycloak が調べるのは、利用者が持つロールです。A に <code>groups</code> を載せる必要はありません。実際に Alice の A が <code>scope=openid</code> だけでも、Keycloak は在庫用の B に <code>inventory.read</code> を付けました。<a href="https://www.keycloak.org/docs/latest/server_admin/#client-scopes-permissions">client scope を利用できる人</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc#L133-L148">Keycloak の scope と audience</a></p>
+<p><b>Keycloak に「A に注文権限があるか」まで確かめさせると？</b> 別の設定で試しました。交換を頼むのは同じ注文 API、利用者も Alice のままです。</p>
+<fieldset class="member-scope-test"><legend>Alice が CLI で取得した A を選ぶ</legend>
+<label><input type="radio" name="kc-scope-input" id="kc-scope-absent" checked> <code>scope=openid</code></label>
+<label><input type="radio" name="kc-scope-input" id="kc-scope-present"> <code>scope=openid orders.submit</code></label>
+<div aria-live="polite" aria-atomic="true"><span class="member-probe member-probe-no"><b>A に注文権限がない → Keycloak が交換を拒否</b><br><code>400 invalid_request</code>　注文 API に B は届きません。</span><span class="member-probe member-probe-ok"><b>A に注文権限がある → Keycloak が B を発行</b><br><code>200 OK</code>　B の <code>scope</code> は <code>inventory.read</code> です。</span></div>
+</fieldset>
+<details><summary>入力の scope を確かめる Keycloak の設定</summary><p>管理者は <b>Realm settings → Client policies</b> でプロファイルに <code>jwt-claim-enforcer</code> を追加します。<b>Claim Name</b> は <code>scope</code>、<b>Allowed Value</b> は <code>(?:[^ ]+ )*orders[.]submit(?: [^ ]+)*</code>。この式は空白で区切られた一覧から <code>orders.submit</code> という名前を探します。検証用 realm では、このプロファイルを使うポリシーの <b>grant-type</b> 条件に <code>urn:ietf:params:oauth:grant-type:token-exchange</code> を指定しました。この条件だけなら、その realm の交換要求が対象になります。<a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/services/clientpolicy/executor/JWTClaimEnforcerExecutor.java">Keycloak が A の claim を調べる処理</a></p>
+<p>B の scope をすべて A にもともとある範囲に収めたい場合は、<code>downscope-assertion-grant-enforcer</code> を使います。これを有効にすると、A にない <code>inventory.read</code> を追加する教材の交換は通りません。<a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc#L133-L148">scope の追加を制限する設定</a></p></details>
+</details>
+<details id="kc-member-evidence"><summary>この例の発行条件と検証範囲</summary>
+<p><strong>グループで発行を絞る設計の満足度は 9/10。</strong> 倉庫チームに入ると在庫用 B の発行対象になり、読める倉庫は在庫 API の担当者表で決まります。在庫宛ての B を発行するほかの設定を足すときは、チーム外の人がそちらの設定で B を取得できるかも確かめます。</p>
+<p id="kc-member-verification">Keycloak 26.8.2 でブラウザーのログイン（認可コードと PKCE）から交換の応答まで確かめました。所属を問わない場合と倉庫チームだけに限る場合で Alice・Bob の計 4 通り、A の注文権限を変える場合で 2 通りです。グループ条件で Bob が受けた応答は <code>400 invalid_request</code>、理由は <code>Requested audience not available: inventory-api</code> でした。在庫 API の GET と担当者表はアプリの実装例です。<a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-1">RFC 8693 が定める通信の範囲</a> · <a href="https://www.keycloak.org/docs/latest/server_admin/#client-scopes-permissions">Keycloak のロールによる判定</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java">要求された宛先の判定</a></p>
+</details>
+</div>
+
 </section>
 
 <details id="kc-settings-preview"><summary>設定から発行結果を確かめる　A と B の JWT プレビュー</summary>
@@ -2999,7 +3274,7 @@ form = urlencode({
 <p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/client_scope_assignments.md">scope の割り当てと import</a></p></details>
 </div>
 <div id="panel-wire"><div class="set-body"><div><h3 id="kc-wire-request">注文 API から送る HTTP リクエスト（Basic 認証の例）</h3>
-<p>CLI は Alice のログインで取得した access token を注文 API に提示します。注文 API が本人の要求を受け付けたら、Keycloak に次のフォームを送ります。コード内の大文字は説明用の値です。</p>
+<p>CLI は Alice のログインで取得した access token を注文 API に提示します。注文 API が本人の要求を受け付けたら、Keycloak に次のフォームを送ります。コード内の大文字は説明用の値です。<a href="#kc-member-curl" data-show-tab="t-config">同じ要求を curl で送り、B で在庫を問い合わせる例</a></p>
 <pre><code>POST /realms/workshop/protocol/openid-connect/token HTTP/1.1
 Host: id.example.com
 Authorization: Basic BASE64_OF_ORDERS_BFF_ID_AND_SECRET
