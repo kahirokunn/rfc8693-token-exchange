@@ -99,6 +99,31 @@ details{border-block-end:1px solid var(--rule);padding:15px 0}summary{cursor:poi
 .wire-formats{margin:12px 0 18px}.wire-formats>div{border-left:3px solid #9daaca;padding:5px 12px;margin:8px 0;background:#faf9f5}
 .wire-formats dt{font-weight:680}.wire-formats dd{margin:4px 0;font-size:14px}
 </style>
+<style id="tf-syntax-style">
+#panel-terraform pre.tf-hcl {
+  box-sizing:border-box; max-width:100%; min-width:0; color-scheme:dark;
+  padding:clamp(.8rem,2vw,1.2rem); background:#162239; color:#eef3fa;
+  font-size:clamp(.82rem,1.12vw,.94rem); line-height:1.66; overflow-x:auto;
+}
+#panel-terraform .tf-hcl:focus-visible { outline:3px solid #86612b; outline-offset:3px; }
+#panel-terraform .language-hcl { white-space:pre; overflow-wrap:normal; }
+#panel-terraform .hcl-block { color:#e6b8ff; font-weight:700; }
+#panel-terraform .hcl-attr { color:#9dd7ff; }
+#panel-terraform .hcl-string { color:#a9e6ba; }
+#panel-terraform .hcl-ref { color:#a8e6e5; }
+#panel-terraform .hcl-literal { color:#ffd09a; font-weight:650; }
+#panel-terraform .hcl-comment { color:#b2c0d4; font-style:italic; }
+@media print {
+  #panel-terraform pre.tf-hcl { background:#fff; color:#17263a; white-space:pre-wrap; }
+  #panel-terraform .language-hcl { white-space:pre-wrap; overflow-wrap:anywhere; }
+  #panel-terraform .hcl-block { color:#63327e; }
+  #panel-terraform .hcl-attr { color:#1c5389; }
+  #panel-terraform .hcl-string { color:#206636; }
+  #panel-terraform .hcl-ref { color:#155d60; }
+  #panel-terraform .hcl-literal { color:#824609; }
+  #panel-terraform .hcl-comment { color:#535f70; }
+}
+</style>
 </head>
 <body id="top">
 <a href="#story" class="skip">本文へ移動</a>
@@ -2200,107 +2225,170 @@ form = urlencode({
 <p><a href="#authz-app-config" data-authz-config>同じ scope でも担当倉庫で許可が変わる理由と、在庫 API の実装例</a></p>
 <p class="source-links"><a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc">Keycloak 26.8.2 の標準交換</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/documentation/server_admin/topics/clients/oidc/con-audience.adoc#hardcoded-audience">Audience マッパーと割り当て</a> · <a href="https://www.rfc-editor.org/rfc/rfc7636#section-4">CLI の PKCE</a></p>
 </div>
-<div id="panel-terraform"><h3>Terraform で構成を作る（交換の依頼元は Basic 認証）</h3>
-<p>四つの HCL ブロックは同じ Terraform モジュールに置きます。Keycloak 26.8.2 に新しい realm <code>workshop</code> を作る例です。Alice のログインには、この realm に本人のアカウントを別途用意します。</p>
-<details class="kc-terraform-part" open><summary>Keycloak に workshop realm を作る</summary>
-<p>Terraform が操作するのは起動済みの Keycloak です。<code>KEYCLOAK_URL</code> は <code>https://id.example.com</code>。realm と client を管理できる管理用 client の ID と secret は <code>KEYCLOAK_CLIENT_ID</code>、<code>KEYCLOAK_CLIENT_SECRET</code> から読み込みます。ここでは管理用 client を <code>master</code> realm に用意してあります。</p>
-<pre><code class="language-hcl">terraform {
-  required_version = "&gt;= 1.11.0"
-  required_providers {
-    keycloak = {
-      source  = "keycloak/keycloak"
-      version = "= 5.11.0"
+<div id="panel-terraform">
+<style>
+#panel-terraform{--tf-border:#c3beb1;--tf-panel:#fffdf6;--tf-green:#24624d;--tf-plum:#5d4977;min-width:0}
+#panel-terraform>.tf-links{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:.65rem 0 1.2rem;padding:0;font-size:.92rem}
+#panel-terraform .kc-terraform-part{padding:clamp(.65rem,2vw,1.2rem);background:var(--tf-panel);border:1px solid var(--tf-border);border-radius:10px;min-width:0;margin:.8rem 0}
+#panel-terraform .kc-terraform-part>summary{cursor:pointer;font-weight:750;font-size:clamp(1rem,1.9vw,1.24rem);color:#202b40}
+#panel-terraform .kc-terraform-part>summary::marker{color:var(--tf-green)}
+#panel-terraform .tf-realm-map{border:1px solid #bfb6c8;border-radius:10px;overflow:hidden;margin:.85rem 0 1rem}
+#panel-terraform .tf-realm-map>figcaption{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;background:#293348;color:white;padding:.55rem .85rem}
+#panel-terraform .tf-realm-map>figcaption svg{width:2.1rem;height:2.1rem}
+#panel-terraform .tf-realm-map>figcaption code{color:#e6e4ff;overflow-wrap:anywhere}
+#panel-terraform .tf-realms,#panel-terraform .tf-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+#panel-terraform .tf-realms{padding:.65rem;background:#f5f1e6}
+#panel-terraform .tf-realms article,#panel-terraform .tf-paths article{min-width:0;padding:.7rem .85rem;border:1px solid var(--tf-border);border-radius:7px}
+#panel-terraform .tf-realms article{background:#fffcf5}
+#panel-terraform .tf-realms article:first-child{border-top:4px solid #82748c}
+#panel-terraform .tf-realms article:last-child{border-top:4px solid #40715b}
+#panel-terraform .tf-card-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+#panel-terraform .tf-card-heading svg{width:2.6rem;height:2.6rem}
+#panel-terraform .tf-card-heading h4{margin:0;font-size:1.06rem}
+#panel-terraform .tf-realm-map p,#panel-terraform .tf-paths p{font-size:.93rem;line-height:1.6;margin:.4rem 0}
+#panel-terraform .tf-paths{margin:.9rem 0}
+#panel-terraform .tf-paths article{background:#fff5e5;border-top:4px solid #9e4a25}
+#panel-terraform .tf-paths article+article{background:#eff2fc;border-top-color:#495f99}
+#panel-terraform .tf-paths dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.3rem .55rem;margin:.7rem 0 .1rem;padding-top:.55rem;border-top:1px dashed #b1a99e;font-size:.92rem}
+#panel-terraform .tf-paths dt{font-weight:670}#panel-terraform .tf-paths dd{margin:0}
+#panel-terraform .tf-explain{margin:.9rem 0}
+#panel-terraform .tf-explain>div{display:grid;grid-template-columns:minmax(8rem,14rem) minmax(0,1fr);gap:.2rem 1rem;padding:.5rem 0;border-bottom:1px dashed var(--tf-border)}
+#panel-terraform .tf-explain dt{font-weight:700;color:#283954}#panel-terraform .tf-explain dd{margin:0}
+#panel-terraform .tf-explain code,#panel-terraform .tf-realm-map code,#panel-terraform .tf-paths code{overflow-wrap:anywhere}
+#panel-terraform .tf-tip{border-left:3px solid #52716a;padding-left:.85rem}
+@media(max-width:690px){#panel-terraform .tf-realms,#panel-terraform .tf-paths,#panel-terraform .tf-explain>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h3>Terraform で、注文と在庫のトークンを設定する</h3>
+<p>この HCL を使うのは Keycloak の管理者です。先にアプリと発行ルールを登録しておくと、あとで Alice がログインしたときに注文用の A が、注文 API が在庫を問い合わせるときに在庫用の B が発行されます。以下のコードはすべて同じ Terraform モジュールに置きます。</p>
+<nav class="tf-links" aria-label="Terraform の設定を選ぶ"><a href="#kc-tf-realm" data-show-tab="t-terraform">realm と発行者</a><a href="#kc-tf-clients" data-show-tab="t-terraform">3 つの client</a><a href="#kc-tf-audience" data-show-tab="t-terraform">Client scope と mapper</a><a href="#kc-tf-assign" data-show-tab="t-terraform">Default と Optional</a></nav>
+<details id="kc-tf-realm" class="kc-terraform-part" open><summary>realm を作る　Alice はどこにログインする？</summary>
+<p>同じ Keycloak サーバーでも、利用者、アプリ、ログイン設定を別々に管理できます。Keycloak では、この管理単位を <b>realm（レルム）</b> と呼びます。OIDC を使うアプリから見ると、各 realm は URL で識別できる別々の発行者（issuer）です。</p>
+<figure class="tf-realm-map"><figcaption><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg> <b>同じ Keycloak サーバー</b> <code>https://id.example.com</code></figcaption>
+<div class="tf-realms"><article><div class="tf-card-heading"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cid-terminal"/></svg> <h4><code>master</code> で Terraform が認証する</h4></div>
+<p>Terraform の provider は管理用 client としてここで認証します。その資格で管理 API を呼び、<code>workshop</code> を作ります。</p></article>
+<article><div class="tf-card-heading"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-alice"/></svg> <h4><code>workshop</code> に Alice がログインする</h4></div>
+<p>Alice のアカウントと 3 つのアプリを登録する場所です。この realm で発行される Alice のトークンには、発行者として <code>"iss": "https://id.example.com/realms/workshop"</code> が入ります。</p></article></div></figure>
+<p><code>provider "keycloak" {}</code> は環境変数から接続先 <code>KEYCLOAK_URL</code> と管理用の <code>KEYCLOAK_CLIENT_ID</code>、<code>KEYCLOAK_CLIENT_SECRET</code> を読みます。管理用 client は用意済みで、<code>KEYCLOAK_REALM</code> を省いた場合の認証先は <code>master</code> です。</p>
+<pre class="tf-hcl" tabindex="0"><code class="language-hcl"><span class="hcl-block">terraform</span> {
+  <span class="hcl-attr">required_version</span> = <span class="hcl-string">"&gt;= 1.11.0"</span>
+  <span class="hcl-block">required_providers</span> {
+    <span class="hcl-attr">keycloak</span> = {
+      <span class="hcl-attr">source</span>  = <span class="hcl-string">"keycloak/keycloak"</span>
+      <span class="hcl-attr">version</span> = <span class="hcl-string">"= 5.11.0"</span>
     }
   }
 }
 
-provider "keycloak" {}
+<span class="hcl-block">provider</span> <span class="hcl-string">"keycloak"</span> {}
 
-resource "keycloak_realm" "workshop" {
-  realm   = "workshop"
-  enabled = true
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_realm"</span> <span class="hcl-string">"workshop"</span> {
+  <span class="hcl-attr">realm</span>   = <span class="hcl-string">"workshop"</span>
+  <span class="hcl-attr">enabled</span> = <span class="hcl-literal">true</span>
 }</code></pre>
-<p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/index.md#keycloak-setup">provider の管理用認証</a></p></details>
-<details class="kc-terraform-part" id="kc-tf-clients"><summary>CLI・注文 API・在庫 API にそれぞれの役割を持たせる</summary>
-<p>CLI はブラウザーから戻る認可コードをループバックで受け取り、PKCE を使います。交換の依頼を認めるのは注文 API だけです。注文 API は自分の secret で認証し、Alice の access token を交換します。<code>service_accounts_enabled</code> は Off のままでかまいません。在庫 API は署名と宛先を検証する受け手なので、ログインや交換のフローを有効にする項目を省いています。</p><p>注文 API の secret は秘密管理サービスから注文 API と Terraform の両方に渡します。Terraform は <code>ephemeral</code> 変数を通して <code>client_secret_wo</code> に書き込むので、その値は plan や state に保存されません。更新時に変える <code>client_secret_wo_version</code> はバージョンを表す文字列です。</p>
-<pre><code class="language-hcl">resource "keycloak_openid_client" "portal_cli" {
-  realm_id                   = keycloak_realm.workshop.id
-  client_id                  = "portal-cli"
-  access_type                = "PUBLIC"
-  standard_flow_enabled      = true
-  pkce_code_challenge_method = "S256"
-  valid_redirect_uris        = ["http://127.0.0.1:18000/callback"]
+<p class="tf-tip">以降の <code>realm_id = keycloak_realm.workshop.id</code> は「この設定をどの realm に作るか」を指定します。この provider での値は <code>workshop</code>。API 側が発行者を検証するときは、JWT の <code>iss</code> を上図の URL 全体と照合します。</p>
+<p class="source-links"><a href="https://www.keycloak.org/docs/latest/server_admin/#core-concepts-and-terms">Keycloak の realm</a> · <a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html#IDToken">OIDC の発行者（iss）</a> · <a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/index.md#argument-reference">provider の認証と realm_id</a></p></details>
+
+<details class="kc-terraform-part" id="kc-tf-clients"><summary>client を登録する　誰がログインし、誰が API を呼ぶ？</summary>
+<p><b>Client</b> は Keycloak に登録したアプリです。<code>client_id</code> はそのアプリを指す公開の名前で、パスワードではありません。Alice のアカウントは別途 <code>workshop</code> に用意します。</p>
+<dl class="tf-explain">
+<div><dt><code>portal-cli</code>　注文用 CLI</dt><dd><code>PUBLIC</code> の CLI は共通の secret を持ちません。<code>standard_flow_enabled</code> でブラウザーを使うログインを有効にします。ブラウザーが <code>valid_redirect_uris</code> の戻り先へ認可コードを届け、CLI がコードと手元の検証用の値を送ります。<code>S256</code> はこの値を照合する PKCE の方式です。</dd></div>
+<div><dt><code>orders-bff</code>　注文 API</dt><dd>A を受け取り、在庫が必要になったら B を頼むアプリです。<code>CONFIDENTIAL</code> のこの例では、注文 API 自身は client ID と secret を使う HTTP Basic 認証で身元を示します。<code>standard_token_exchange_enabled</code> が交換を有効にし、Alice の身元は交換元の A が伝えます。この交換に、注文 API 自身の access token を発行する <code>client_credentials</code> は使わないため、<code>service_accounts_enabled</code> は <code>false</code> です。</dd></div>
+<div><dt><code>inventory-api</code>　在庫 API</dt><dd>B の宛先として登録します。この設定の <code>PUBLIC</code> は Keycloak に対する client の認証方式です。在庫 API がリクエストを受けたら、B の署名・宛先・権限を確かめます。</dd></div></dl>
+<pre class="tf-hcl" tabindex="0"><code class="language-hcl"><span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_client"</span> <span class="hcl-string">"portal_cli"</span> {
+  <span class="hcl-attr">realm_id</span>                   = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_id</span>                  = <span class="hcl-string">"portal-cli"</span>
+  <span class="hcl-attr">access_type</span>                = <span class="hcl-string">"PUBLIC"</span>
+  <span class="hcl-attr">standard_flow_enabled</span>      = <span class="hcl-literal">true</span>
+  <span class="hcl-attr">pkce_code_challenge_method</span> = <span class="hcl-string">"S256"</span>
+  <span class="hcl-attr">valid_redirect_uris</span>        = [<span class="hcl-string">"http://127.0.0.1:18000/callback"</span>]
 }
 
-variable "orders_bff_secret" {
-  type      = string
-  sensitive = true
-  ephemeral = true
+<span class="hcl-block">variable</span> <span class="hcl-string">"orders_bff_secret"</span> {
+  <span class="hcl-attr">type</span>      = <span class="hcl-literal">string</span>
+  <span class="hcl-attr">sensitive</span> = <span class="hcl-literal">true</span>
+  <span class="hcl-attr">ephemeral</span> = <span class="hcl-literal">true</span>
 }
 
-resource "keycloak_openid_client" "orders_bff" {
-  realm_id                        = keycloak_realm.workshop.id
-  client_id                       = "orders-bff"
-  access_type                     = "CONFIDENTIAL"
-  client_secret_wo                = var.orders_bff_secret
-  client_secret_wo_version        = "1"
-  standard_token_exchange_enabled = true
-  service_accounts_enabled        = false
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_client"</span> <span class="hcl-string">"orders_bff"</span> {
+  <span class="hcl-attr">realm_id</span>                        = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_id</span>                       = <span class="hcl-string">"orders-bff"</span>
+  <span class="hcl-attr">access_type</span>                     = <span class="hcl-string">"CONFIDENTIAL"</span>
+  <span class="hcl-attr">client_secret_wo</span>                = <span class="hcl-ref">var.orders_bff_secret</span>
+  <span class="hcl-attr">client_secret_wo_version</span>        = <span class="hcl-string">"1"</span>
+  <span class="hcl-attr">standard_token_exchange_enabled</span> = <span class="hcl-literal">true</span>
+  <span class="hcl-attr">service_accounts_enabled</span>        = <span class="hcl-literal">false</span>
 }
 
-resource "keycloak_openid_client" "inventory_api" {
-  realm_id    = keycloak_realm.workshop.id
-  client_id   = "inventory-api"
-  access_type = "PUBLIC"
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_client"</span> <span class="hcl-string">"inventory_api"</span> {
+  <span class="hcl-attr">realm_id</span>    = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_id</span>   = <span class="hcl-string">"inventory-api"</span>
+  <span class="hcl-attr">access_type</span> = <span class="hcl-string">"PUBLIC"</span>
 }</code></pre>
+<p>この例で使う注文 API の secret は秘密管理サービスから注文 API と Terraform に渡します。<code>ephemeral</code> と <code>client_secret_wo</code> の組み合わせで値を plan や state に残さず、更新時は <code>client_secret_wo_version</code> の文字列を変えます。Pod で短命の資格情報を使う場合は、<a href="#kc-pod-credentials" data-pod-credentials>Kubernetes の設定例</a>を参照してください。</p>
 <p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/openid_client.md#argument-reference">client の設定項目</a></p></details>
-<details class="kc-terraform-part" id="kc-tf-audience"><summary>二つの access token に宛先を書き込む</summary>
-<p>マッパーをどの scope に置くかは <code>client_scope_id</code> に内部 ID（<code>.id</code>）で渡します。JWT の <code>aud</code> に書き込む値には、人が付けた client ID（<code>.client_id</code>）を使います。</p><p><code>call-orders</code> の用途は注文 API の宛先を足すことだけです。<code>include_in_token_scope = false</code> にしてもマッパーは働きます。在庫 API は <code>scope</code> の文字列も調べるので、<code>inventory.read</code> では <code>true</code> にします。</p>
-<pre><code class="language-hcl">resource "keycloak_openid_client_scope" "call_orders" {
-  realm_id               = keycloak_realm.workshop.id
-  name                   = "call-orders"
-  include_in_token_scope = false
+
+<details class="kc-terraform-part" id="kc-tf-audience"><summary>Client scope と Audience mapper を作る　JWT のどこに何が入る？</summary>
+<p><b>Client scope</b> は、Keycloak がトークンを発行するときに使う設定を、名前を付けてまとめたものです。中に置く <b>mapper（マッパー）</b> が、どの値をどの JWT 項目に入れるかを決めます。ここで使う <b>Audience mapper</b> の仕事は、アクセス先の API を <code>aud</code> に加えることです。</p>
+<p>下の HCL では、二つの問いを別々に設定しています。<code>included_client_audience</code> は「どの API 宛て？」、<code>include_in_token_scope</code> は「この設定の名前も access token の <code>scope</code> に載せる？」です。後者の <code>scope</code> は、発行者が今回認めた操作の範囲を API に伝える文字列です。</p>
+<div class="tf-paths"><article><div class="tf-card-heading"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cid-terminal"/></svg> <h4>A を注文 API に渡す</h4></div>
+<p>Client scope の名前は <code>call-orders</code>。宛先を加えるために使います。</p>
+<dl><dt>mapper の宛先</dt><dd><code>orders-bff</code></dd><dt>名前を載せる？</dt><dd><code>false</code></dd><dt>A の中身</dt><dd><code>"aud": "orders-bff"</code><br><code>scope</code> に <code>call-orders</code> は載りません。</dd></dl></article>
+<article><div class="tf-card-heading"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg> <h4>B で在庫を読む</h4></div>
+<p>Client scope の名前は <code>inventory.read</code>。在庫 API は読み取りの範囲も確かめます。</p>
+<dl><dt>mapper の宛先</dt><dd><code>inventory-api</code></dd><dt>名前を載せる？</dt><dd><code>true</code></dd><dt>B の中身</dt><dd><code>"aud": "inventory-api"</code><br><code>"scope": "inventory.read"</code></dd></dl></article></div>
+<pre class="tf-hcl" tabindex="0"><code class="language-hcl"><span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_client_scope"</span> <span class="hcl-string">"call_orders"</span> {
+  <span class="hcl-attr">realm_id</span>               = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">name</span>                   = <span class="hcl-string">"call-orders"</span>
+  <span class="hcl-attr">include_in_token_scope</span> = <span class="hcl-literal">false</span>
 }
 
-resource "keycloak_openid_audience_protocol_mapper" "orders" {
-  realm_id                 = keycloak_realm.workshop.id
-  client_scope_id          = keycloak_openid_client_scope.call_orders.id
-  name                     = "aud-orders-bff"
-  included_client_audience = keycloak_openid_client.orders_bff.client_id
-  add_to_access_token      = true
-  add_to_id_token          = false
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_audience_protocol_mapper"</span> <span class="hcl-string">"orders"</span> {
+  <span class="hcl-attr">realm_id</span>                 = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_scope_id</span>          = <span class="hcl-ref">keycloak_openid_client_scope.call_orders.id</span>
+  <span class="hcl-attr">name</span>                     = <span class="hcl-string">"aud-orders-bff"</span>
+  <span class="hcl-attr">included_client_audience</span> = <span class="hcl-ref">keycloak_openid_client.orders_bff.client_id</span>
+  <span class="hcl-attr">add_to_access_token</span>      = <span class="hcl-literal">true</span>
+  <span class="hcl-attr">add_to_id_token</span>          = <span class="hcl-literal">false</span>
 }
 
-resource "keycloak_openid_client_scope" "inventory_read" {
-  realm_id               = keycloak_realm.workshop.id
-  name                   = "inventory.read"
-  include_in_token_scope = true
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_client_scope"</span> <span class="hcl-string">"inventory_read"</span> {
+  <span class="hcl-attr">realm_id</span>               = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">name</span>                   = <span class="hcl-string">"inventory.read"</span>
+  <span class="hcl-attr">include_in_token_scope</span> = <span class="hcl-literal">true</span>
 }
 
-resource "keycloak_openid_audience_protocol_mapper" "inventory" {
-  realm_id                 = keycloak_realm.workshop.id
-  client_scope_id          = keycloak_openid_client_scope.inventory_read.id
-  name                     = "aud-inventory-api"
-  included_client_audience = keycloak_openid_client.inventory_api.client_id
-  add_to_access_token      = true
-  add_to_id_token          = false
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_openid_audience_protocol_mapper"</span> <span class="hcl-string">"inventory"</span> {
+  <span class="hcl-attr">realm_id</span>                 = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_scope_id</span>          = <span class="hcl-ref">keycloak_openid_client_scope.inventory_read.id</span>
+  <span class="hcl-attr">name</span>                     = <span class="hcl-string">"aud-inventory-api"</span>
+  <span class="hcl-attr">included_client_audience</span> = <span class="hcl-ref">keycloak_openid_client.inventory_api.client_id</span>
+  <span class="hcl-attr">add_to_access_token</span>      = <span class="hcl-literal">true</span>
+  <span class="hcl-attr">add_to_id_token</span>          = <span class="hcl-literal">false</span>
 }</code></pre>
-<p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/openid_client_scope.md">client scope</a> · <a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/openid_audience_protocol_mapper.md">Audience マッパー</a></p></details>
-<details id="kc-tf-assign" class="kc-terraform-part"><summary>ログインで毎回使う scope と、交換時に要求する scope を割り当てる</summary>
-<p><code>default_scopes</code> は毎回使うもの、<code>optional_scopes</code> はリクエストで選べるものです。この割り当てリソースの <code>client_id</code> 引数には、Keycloak が管理に使う内部 ID（<code>portal_cli.id</code>）を渡します。CLI がログイン要求で送る公開の ID は <code>portal_cli.client_id</code>、つまり <code>portal-cli</code> です。割り当てる scope は名前（<code>.name</code>）で指定します。組み込みの <code>basic</code> は両方に残し、Alice の識別子 <code>sub</code> を access token に含めます。</p><p>このリソースは一つの client の割り当てを<strong>全件</strong>管理します。リストに書かなかった既存の割り当ては外れます。ここでは新規 client で使うものだけを列挙しています。既存の client で使う場合は、その割り当てを先に import し、残したい scope を両方のリストに振り分けます。</p>
-<pre><code class="language-hcl">resource "keycloak_client_scope_assignments" "portal_cli" {
-  realm_id        = keycloak_realm.workshop.id
-  client_id       = keycloak_openid_client.portal_cli.id
-  default_scopes  = ["basic", keycloak_openid_client_scope.call_orders.name]
-  optional_scopes = []
+<p><code>client_scope_id</code> は「この mapper をどの Client scope に入れるか」を内部 ID で指定します。<code>included_client_audience</code> に渡すのは相手 API の <code>.client_id</code> で、こちらが JWT に載る名前です。<code>add_to_access_token = true</code> と <code>add_to_id_token = false</code> にすると、mapper が宛先を加えるのは access token だけです。CLI の ID token は引き続き CLI 宛てです。</p>
+<p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/openid_client_scope.md">Client scope のリソース</a> · <a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/openid_audience_protocol_mapper.md">Audience mapper のリソース</a></p></details>
+
+<details id="kc-tf-assign" class="kc-terraform-part"><summary>Client scope を割り当てる　誰の、どのリクエストで使う？</summary>
+<p>作った発行ルールを、<strong>トークンを頼む側の client</strong> に結び付けます。割り当ての <code>client_id</code> は Keycloak の管理用の内部 ID（<code>.id</code>）、<code>default_scopes</code> と <code>optional_scopes</code> に並べるのは Client scope の名前（<code>.name</code>）です。</p>
+<dl class="tf-explain">
+<div><dt><code>default_scopes</code>　毎回使う</dt><dd>CLI に <code>call-orders</code> を割り当てます。Alice のログイン時に CLI がこの名前を要求しなくても、mapper が A に <code>aud=orders-bff</code> を加えます。</dd></div>
+<div><dt><code>optional_scopes</code>　要求時に使う</dt><dd>注文 API に <code>inventory.read</code> を割り当てます。注文 API が Alice の A を <code>subject_token</code> に入れ、<code>scope=inventory.read</code> を指定して交換を頼むと、このルールを使えます。<code>audience=inventory-api</code> で今回の宛先を絞り、注文 API が受け取った B を在庫 API に送ります。</dd></div></dl>
+<pre class="tf-hcl" tabindex="0"><code class="language-hcl"><span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_client_scope_assignments"</span> <span class="hcl-string">"portal_cli"</span> {
+  <span class="hcl-attr">realm_id</span>        = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_id</span>       = <span class="hcl-ref">keycloak_openid_client.portal_cli.id</span>
+  <span class="hcl-attr">default_scopes</span>  = [<span class="hcl-string">"basic"</span>, <span class="hcl-ref">keycloak_openid_client_scope.call_orders.name</span>]
+  <span class="hcl-attr">optional_scopes</span> = []
 }
 
-resource "keycloak_client_scope_assignments" "orders_bff" {
-  realm_id        = keycloak_realm.workshop.id
-  client_id       = keycloak_openid_client.orders_bff.id
-  default_scopes  = ["basic"]
-  optional_scopes = [keycloak_openid_client_scope.inventory_read.name]
+<span class="hcl-block">resource</span> <span class="hcl-string">"keycloak_client_scope_assignments"</span> <span class="hcl-string">"orders_bff"</span> {
+  <span class="hcl-attr">realm_id</span>        = <span class="hcl-ref">keycloak_realm.workshop.id</span>
+  <span class="hcl-attr">client_id</span>       = <span class="hcl-ref">keycloak_openid_client.orders_bff.id</span>
+  <span class="hcl-attr">default_scopes</span>  = [<span class="hcl-string">"basic"</span>]
+  <span class="hcl-attr">optional_scopes</span> = [<span class="hcl-ref">keycloak_openid_client_scope.inventory_read.name</span>]
 }</code></pre>
+<p>両方に残した組み込みの <code>basic</code> は、access token に Alice の識別子 <code>sub</code> を含めるための Client scope です。注文 API が secret を送るときの HTTP Basic 認証とは別の設定です。</p>
+<p class="tf-tip">このリソースは client の scope 割り当てを<b>全件</b>管理します。例は新規 client 用です。既存 client に使う場合は割り当てを import し、残すものをリストに含めます。リストから漏れた割り当ては外れます。</p>
+<p><a href="#kc-wire-request" data-show-tab="t-wire">注文 API が実際に送る交換リクエストを見る</a> · <a href="#authz-app-config" data-authz-config>在庫 API が scope と Alice の担当倉庫を照合する例</a></p>
 <p class="source-links"><a href="https://github.com/keycloak/terraform-provider-keycloak/blob/v5.11.0/docs/resources/client_scope_assignments.md">scope の割り当てと import</a></p></details>
 </div>
 <div id="panel-wire"><div class="set-body"><div><h3 id="kc-wire-request">注文 API から送る HTTP リクエスト（Basic 認証の例）</h3>
@@ -2451,6 +2539,20 @@ audience             = inventory-api</code></pre></details>
 const bar=document.getElementById('setTabs'),tabs=Array.from(bar.querySelectorAll('[role=tab]'));
 function showTab(i){tabs.forEach((t,k)=>{t.tabIndex=k===i?0:-1;t.setAttribute('aria-selected',String(k===i));const p=document.getElementById(t.getAttribute('aria-controls'));p.hidden=k!==i;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id)})}
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(i));t.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;showTab(j);tabs[j].focus()})});bar.hidden=false;showTab(0);
+function openLinkedSetup() {
+  const target = document.getElementById(location.hash.slice(1));
+  const panel = target?.closest('[role="tabpanel"]');
+  if (!panel) return;
+  const index = tabs.findIndex(tab => tab.getAttribute('aria-controls') === panel.id);
+  if (index < 0) return;
+  showTab(index);
+  for (let el = target; el && el !== panel; el = el.parentElement) {
+    if (el.tagName === 'DETAILS') el.open = true;
+  }
+  target.scrollIntoView({block:'start',behavior:'instant'});
+}
+openLinkedSetup();
+window.addEventListener('hashchange',openLinkedSetup);
 const art=document.getElementById('heroArt'),btn=document.getElementById('artToggle');
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function artState(paused){art.classList.toggle('artPaused',paused);btn.setAttribute('aria-pressed',String(paused));btn.textContent=paused?'図を動かす':'図を止める'}
