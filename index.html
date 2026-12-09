@@ -2167,7 +2167,7 @@ spec:
 
 <section id="setup" class="chapter">
 <header class="chapter-head"><div class="chapter-kicker">Keycloak / Standard Token Exchange V2</div><h2>Keycloak で交換を提供する</h2>
-<p><span class="origin-tag origin-product">Keycloak の実装</span> Keycloak 26.8.2 では <b>Audience マッパー</b>で JWT の宛先を設定します。管理画面と Terraform のどちらからでも設定できます。この例では A の宛先を注文 API（<code>orders-bff</code>）、B の宛先を在庫 API（<code>inventory-api</code>）にします。</p></header>
+<p><span class="origin-tag origin-product">Keycloak の実装</span> Keycloak 26.8.2 の Standard Token Exchange V2 を使います。目標は、注文 API が Alice の注文を処理するときに、在庫 API で読み取りに使えるトークンを受け取れるようにすることです。</p></header>
 <details id="kc-pod-credentials" class="kc-terraform-part">
 <summary>Kubernetes の推奨設定　注文 API と在庫 API は、どの鍵を持つ？</summary>
 <style>
@@ -2323,6 +2323,166 @@ form = urlencode({
 <button type="button" role="tab" id="t-wire" aria-controls="panel-wire" aria-selected="false">交換時の HTTP</button>
 </div>
 <div id="panel-config">
+<section id="kc-exchange-rules" aria-labelledby="kc-rule-title">
+<style>
+#kc-exchange-rules{margin:1.1rem 0 1.4rem;min-width:0}
+#kc-exchange-rules .kr-intro{margin:.4rem 0 .8rem}
+#kc-exchange-rules .kr-overview{margin:1.1rem 0 0;border:1px solid #b7b2a3;border-radius:10px;background:#fffdf6;overflow:hidden}
+#kc-exchange-rules .kr-overview figcaption{padding:.6rem .9rem;color:#fff;background:#25374b;font-weight:730}
+#kc-exchange-rules .kr-overview figcaption small{display:block;font-weight:500;color:#e4e9ed}
+#kc-rule-wiring .kr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(5.3rem,.5fr) minmax(0,1.26fr) minmax(0,1.05fr);align-items:stretch;gap:.45rem;padding:.6rem .75rem}
+#kc-rule-wiring .kr-row+.kr-row{border-top:1px dashed #c2bdaf}
+#kc-rule-wiring .kr-node{min-width:0;padding:.45rem .6rem;border-radius:6px;border:1px solid #c6c0af;background:#fbf8ed}
+#kc-rule-wiring .kr-node small,#kc-rule-wiring .kr-node b,#kc-rule-wiring .kr-node code{display:block}
+#kc-rule-wiring .kr-node small{font-size:.78rem;color:#414a5c}#kc-rule-wiring .kr-node code{font:650 .93rem/1.6 Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#kc-rule-wiring .kr-node span{font-size:.85rem;line-height:1.45;display:block}
+#kc-rule-wiring .kr-input{border-left:4px solid #ad582d;background:#fff1e1}
+#kc-rule-wiring .kr-output{border-left:4px solid #4d6094;background:#ecf1fc}
+#kc-rule-wiring .kr-assignment{align-self:center;display:grid;gap:.25rem;justify-items:center;color:#304e46;font:650 .84rem/1.4 Menlo,Consolas,monospace}
+#kc-rule-wiring .kr-assignment i{position:relative;width:100%;height:2px;background:#547264}#kc-rule-wiring .kr-assignment i:after{content:"";position:absolute;right:0;top:-3px;border-right:2px solid #547264;border-top:2px solid #547264;width:6px;height:6px;transform:rotate(45deg)}
+#kc-exchange-rules .kr-overview footer{border-top:1px solid #d4cfc1;padding:.55rem .85rem;font-size:.92rem;line-height:1.65}
+#setup #kc-rule-questions,#setup #kc-settings-preview{background:#fffdf6;border:1px solid #c4bead;border-radius:8px}
+#setup #kc-rule-questions>summary,#setup #kc-settings-preview>summary{font-weight:700;cursor:pointer}
+#setup #kc-rule-questions dt{font-weight:700;margin:.6rem 0 .2rem}
+#setup #kc-rule-questions dd{margin:0}
+@media(max-width:680px){
+#kc-rule-wiring .kr-row{grid-template-columns:minmax(0,1fr) minmax(3.9rem,.38fr) minmax(0,1fr);gap:.25rem;padding:.55rem .45rem}
+#kc-rule-wiring .kr-node{padding:.4rem}#kc-rule-wiring .kr-field{grid-column:1/-1;display:flex;gap:.4rem .8rem;flex-wrap:wrap;align-items:baseline}
+#kc-rule-wiring .kr-node code{font-size:.82rem}
+}
+</style>
+<h3 id="kc-rule-title">管理者はどこで「注文 API が在庫用の B を受け取れる」と決める？</h3>
+<p class="kr-intro">Keycloak では、管理者が <b>交換を頼める client</b> と、<b>その client が使えるトークンの発行設定</b>を組み合わせます。注文 API の <code>orders-bff</code> に注目してください。ログインで作る A では「受け取る相手」、交換で作る B では「発行を頼む相手」です。</p>
+<figure id="kc-rule-film" aria-labelledby="kc-rule-film-title"><style>
+#kc-rule-film{--kr-ink:#24344a;--kr-rule:#bcb6a8;--kr-surface:#fffaf0;min-width:0;margin:1rem 0 1.6rem;text-align:left;border:2px solid var(--kr-ink);border-radius:12px 7px 12px 7px;box-shadow:3px 3px #d8d3c4;background:var(--kr-surface);color:var(--kr-ink);overflow:hidden}
+#kc-rule-film [hidden]{display:none!important}#kc-rule-film figcaption{padding:.65rem clamp(.7rem,2vw,1.3rem);font-size:clamp(1.08rem,1.9vw,1.3rem);font-weight:720;color:white;background:#21334e}
+#kc-rule-film .kr-controls,#kc-rule-film .kr-playback{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;background:#f1ece0;padding:.55rem clamp(.6rem,2vw,1.25rem);border-bottom:1px solid var(--kr-rule)}
+#kc-rule-film button{border:1px solid #969ba1;border-radius:7px;padding:.32rem .65rem;min-height:36px;color:var(--kr-ink);background:#fffcf5;font:650 .9rem/1.4 var(--sans,system-ui);cursor:pointer}
+#kc-rule-film button:focus-visible{outline:3px solid #9e6507;outline-offset:2px}#kc-rule-film button[aria-pressed=true],#kc-rule-film [data-kr-play]{color:#fff;background:#293d5a}
+#kc-rule-film .kr-frame{padding:.85rem clamp(.65rem,2vw,1.3rem);border-top:1px solid var(--kr-rule)}#kc-rule-film[data-ready] .kr-frame{border-top:0}
+#kc-rule-film .kr-frame h4{font-size:clamp(1.12rem,2.1vw,1.4rem);line-height:1.4;margin:0 0 .55rem}
+#kc-rule-film .kr-speech{display:flex;align-items:center;gap:.72rem}
+#kc-rule-film .kr-speech svg{width:3.55rem;height:3.55rem;flex:none}
+#kc-rule-film .kr-speech>div{min-width:0;border:1.5px solid #39445a;border-radius:8px 5px 8px 5px;position:relative;padding:.3rem .7rem;background:white}
+#kc-rule-film .kr-speech>div::before{content:"";position:absolute;left:-.32rem;top:45%;width:.48rem;height:.48rem;transform:rotate(45deg);border:solid #39445a;border-width:0 0 1.5px 1.5px;background:white}
+#kc-rule-film .kr-speech small{display:block;color:#605647;font-weight:650;font-size:.73rem}#kc-rule-film .kr-speech strong{font-size:.99rem}
+#kc-rule-film .kr-wiring{display:grid;align-items:center;grid-template-columns:minmax(0,.95fr) 2.25rem minmax(0,1.15fr) 2.25rem minmax(0,1.05fr);margin:.8rem 0;border:1px solid #c7c2b3;border-radius:8px;padding:.75rem;background-color:#f8f4e7;background-image:radial-gradient(#d7d4c2 .7px,transparent .8px);background-size:7px 7px}
+#kc-rule-film .kr-node{min-width:0;box-sizing:border-box;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:.24rem;padding:.55rem .65rem;line-height:1.45;background:#fff;border:1.5px solid #7e8b92;border-radius:7px;overflow-wrap:anywhere}
+#kc-rule-film .kr-node>b{display:flex;align-items:center;gap:.4rem;color:inherit;font:720 clamp(.91rem,1.4vw,1.07rem)/1.4 ui-monospace,Menlo,monospace}
+#kc-rule-film .kr-node b svg{width:2rem;height:2rem;flex:none}#kc-rule-film .kr-node>small{font:650 .74rem/1.4 var(--sans,system-ui);color:#4f5261}#kc-rule-film .kr-node>span{font-size:.84rem}
+#kc-rule-film .kr-node.kr-config{border-color:#8b785d;background:#fff9ec}#kc-rule-film .kr-node.kr-preview{background:#edf4ef;border-color:#51745f}
+#kc-rule-film .kr-node.kr-a{background:#fff0db;border-color:#98532c}#kc-rule-film .kr-node.kr-b{background:#ebeffc;border-color:#52659e}
+#kc-rule-film .kr-node>code{white-space:normal;padding:0;background:transparent;font:630 .83rem/1.4 ui-monospace,Menlo,monospace}
+#kc-rule-film .kr-value{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 .3rem;border-top:1px dashed #beb29f;padding-top:.12rem}
+#kc-rule-film .kr-value strong{font:670 .8rem/1.5 ui-monospace,Menlo,monospace;color:#165b46}
+#kc-rule-film .kr-edge{width:100%;color:#576653;position:relative;border-top:2px dashed currentColor}#kc-rule-film .kr-edge::after{content:"";position:absolute;right:0;top:-4.5px;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#kc-rule-film .kr-edge::before{content:"";position:absolute;left:0;top:-3.5px;width:6px;height:6px;border-radius:50%;background:#567c4b;opacity:0}
+#kc-rule-film .kr-operation{margin:.6rem 0;line-height:1.7;font-size:.94rem;overflow-wrap:anywhere}
+#kc-rule-film .kr-code{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem .8rem;background:#f0eee7;border-left:3px solid #6a6783;padding:.5rem .7rem}
+#kc-rule-film .kr-code>small{color:#554e62;font-weight:700}#kc-rule-film .kr-code code{display:block;overflow-wrap:anywhere;font:.85rem/1.6 ui-monospace,Menlo,monospace;color:#373a60}
+#kc-rule-film .kr-code .kr-more{grid-column:2;font-size:.86rem}#kc-rule-film .kr-playback{border-top:1px solid var(--kr-rule);border-bottom:0}
+#kc-rule-film .kr-position{font-size:.87rem;font-weight:650}
+@keyframes kr-travel-x{0%{left:0;opacity:0}20%,82%{opacity:1}100%{left:calc(100% - 5px);opacity:0}}
+@keyframes kr-travel-y{0%{top:0;opacity:0}20%,82%{opacity:1}100%{top:calc(100% - 5px);opacity:0}}
+@keyframes kr-ink{0%{opacity:.45;box-shadow:inset 0 0 0 2px #e3be72}100%{opacity:1;box-shadow:inset 0 0 0 0 transparent}}
+@media(prefers-reduced-motion:no-preference){#kc-rule-film[data-ready] .kr-current .kr-edge::before{animation:kr-travel-x .52s .12s ease-in-out both}
+#kc-rule-film[data-ready] .kr-current .kr-edge:nth-child(4)::before{animation-delay:.82s}
+#kc-rule-film[data-ready] .kr-current .kr-node:nth-child(3){animation:kr-ink .42s .54s both}
+#kc-rule-film[data-ready] .kr-current .kr-node:last-child{animation:kr-ink .48s 1.2s both}
+#kc-rule-film .kr-current.kr-paused *::before,#kc-rule-film .kr-current.kr-paused *{animation-play-state:paused}}
+@media(max-width:690px){#kc-rule-film .kr-wiring{grid-template-columns:minmax(0,1fr);padding:.5rem}
+#kc-rule-film .kr-edge{justify-self:center;width:0;height:1rem;border-top:0;border-left:2px dashed currentColor}#kc-rule-film .kr-edge::after{right:-2.5px;top:auto;bottom:.05rem;transform:rotate(135deg)}#kc-rule-film .kr-edge::before{left:-3.5px;top:0}
+#kc-rule-film .kr-node{padding:.35rem .6rem;gap:.08rem}#kc-rule-film .kr-node svg{width:1.55rem;height:1.55rem}#kc-rule-film .kr-code{display:block}#kc-rule-film .kr-speech svg{width:2.7rem;height:2.7rem}}
+@media(max-width:690px) and (prefers-reduced-motion:no-preference){#kc-rule-film[data-ready] .kr-current .kr-edge::before{animation-name:kr-travel-y}}
+@media print{#kc-rule-film .kr-controls,#kc-rule-film .kr-playback{display:none!important}#kc-rule-film .kr-frame[hidden]{display:block!important}#kc-rule-film .kr-frame{break-inside:avoid}}
+</style>
+<figcaption id="kc-rule-film-title">管理者が作る、注文 API の交換ルール</figcaption>
+<div class="kr-controls" role="group" aria-label="設定する場面を選ぶ" hidden></div>
+<section class="kr-frame" data-choice="交換する client" id="kc-rule-scene-1" aria-labelledby="kc-rule-scene-1-title"><h4 id="kc-rule-scene-1-title">誰が交換を依頼できる？</h4><div class="kr-speech"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><div><small>注文 API</small><strong>「交換を頼む役は私。Keycloak に私の身元を確かめてもらおう」</strong></div></div><div class="kr-wiring"><div class="kr-node "><small>交換を依頼する client</small><b><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg>orders-bff</b><span>注文 API</span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-config"><small>orders-bff の設定</small><b>Capability config</b><span class="kr-value">Client authentication <strong>On</strong></span><span class="kr-value">Standard Token Exchange <strong>On</strong></span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-preview kr-ok"><small>設定を保存すると</small><b>交換を依頼できる</b><span>実行時には client 認証と A の検証が必要</span></div></div><p class="kr-operation">管理者は <b>Clients → orders-bff → Settings</b> で図の 2 項目を On にします。この例で注文 API が送る client secret は、注文 API 自身の認証に使います。</p><div class="kr-code"><small>Terraform</small><div><code>access_type = &quot;CONFIDENTIAL&quot;</code><code>standard_token_exchange_enabled = true</code></div><div class="kr-more"><a href="#kc-tf-clients" data-show-tab="t-terraform">注文 API の client 設定を見る</a></div></div></section>
+<section class="kr-frame" data-choice="A の受け手" id="kc-rule-scene-2" aria-labelledby="kc-rule-scene-2-title"><h4 id="kc-rule-scene-2-title">注文 API はどの A を持ち込める？</h4><div class="kr-speech"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><div><small>Keycloak</small><strong>「CLI に発行した A なら、交換を頼む注文 API が宛先に入っているかな？」</strong></div></div><div class="kr-wiring"><div class="kr-node "><small>A の発行を依頼する client</small><b><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cid-terminal"/></svg>portal-cli</b><span>注文用 CLI</span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-config"><small>Default で割り当てる Client scope</small><b>call-orders</b><span class="kr-maplabel">Audience mapper</span><span class="kr-value">宛先 <strong>orders-bff</strong></span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-preview kr-a"><small>A の発行内容（抜粋）</small><b>access token A</b><code>aud = orders-bff</code></div></div><p class="kr-operation">管理者は <b>Client scopes</b> に <code>call-orders</code> を作り、<b>Mappers → Audience</b> の宛先に <code>orders-bff</code> を指定します。<b>Clients → portal-cli → Client scopes</b> ではこれを <b>Default</b> にします。CLI のログインで自動適用され、名前を <code>scope</code> に載せる設定が Off でも A に宛先が入ります。</p><div class="kr-code"><small>Terraform</small><div><code>included_client_audience = keycloak_openid_client.orders_bff.client_id</code><code>default_scopes = [&quot;basic&quot;, keycloak_openid_client_scope.call_orders.name]</code></div><div class="kr-more"><a href="#kc-tf-audience" data-show-tab="t-terraform">A に宛先を足す mapper</a> · <a href="#kc-tf-assign" data-show-tab="t-terraform">CLI への割り当て</a></div></div></section>
+<section class="kr-frame" data-choice="B の発行内容" id="kc-rule-scene-3" aria-labelledby="kc-rule-scene-3-title"><h4 id="kc-rule-scene-3-title">在庫 API に渡す B に何を載せる？</h4><div class="kr-speech"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><div><small>在庫 API</small><strong>「自分宛てか、在庫を読めるか。私は B の二つの欄を確認します」</strong></div></div><div class="kr-wiring"><div class="kr-node kr-config"><small>作成する Client scope</small><b>inventory.read</b><span class="kr-value">名前を scope に載せる <strong>On</strong></span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-config"><small>中に置く Audience mapper</small><b>aud-inventory-api</b><span class="kr-value">宛先 <strong>inventory-api</strong></span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-preview kr-b"><small>適用したときの B（抜粋）</small><b>access token B</b><code>aud = inventory-api</code><code>scope = inventory.read</code></div></div><p class="kr-operation">管理者は <b>Client scopes → inventory.read</b> で <b>Include in token scope</b> を On にし、名前を <code>scope</code> に載せます。その中の <b>Mappers → Audience</b> で <b>Included Client Audience</b> を <code>inventory-api</code> にすると、こちらの値が <code>aud</code> に入ります。<b>Add to access token</b> は On、<b>Add to ID token</b> は Off にします。</p><div class="kr-code"><small>Terraform</small><div><code>include_in_token_scope = true</code><code>included_client_audience = keycloak_openid_client.inventory_api.client_id</code></div><div class="kr-more"><a href="#kc-tf-audience" data-show-tab="t-terraform">B の Client scope と Audience mapper を見る</a></div></div></section>
+<section class="kr-frame" data-choice="B を頼める client" id="kc-rule-scene-4" aria-labelledby="kc-rule-scene-4-title"><h4 id="kc-rule-scene-4-title">注文 API がこの発行ルールを選ぶには？</h4><div class="kr-speech"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><div><small>注文 API</small><strong>「inventory.read を私に割り当てておけば、在庫が必要なときに頼めるんだ」</strong></div></div><div class="kr-wiring"><div class="kr-node "><small>交換を依頼する client</small><b><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg>orders-bff</b><span>注文 API</span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-config"><small>注文 API に Optional で割り当て</small><b>inventory.read</b><span>要求の scope で選ぶ</span></div><i class="kr-edge" aria-hidden="true"></i><div class="kr-node kr-preview kr-b"><small>B の設定結果をプレビュー</small><b>access token B</b><code>aud = inventory-api</code><code>scope = inventory.read</code></div></div><p class="kr-operation">管理者は <b>Clients → orders-bff → Client scopes → Add client scope</b> で <code>inventory.read</code> を選び、<b>Optional</b> で割り当てます。これで後日、注文 API が <code>scope=inventory.read</code> を要求すると、この設定を使えます。交換要求の <code>audience=inventory-api</code> は、mapper などが用意した候補から今回の宛先を絞ります。</p><div class="kr-code"><small>Terraform</small><div><code>optional_scopes = [keycloak_openid_client_scope.inventory_read.name]</code></div><div class="kr-more"><a href="#kc-tf-assign" data-show-tab="t-terraform">注文 API への Optional 割り当てを見る</a></div></div></section>
+<div class="kr-playback" hidden><button type="button" data-kr-play>▶ 連続再生</button><span class="kr-position" aria-live="polite" aria-atomic="true"></span></div>
+<script>
+(() => {
+  const film = document.getElementById('kc-rule-film');
+  const scenes = Array.from(film.querySelectorAll('.kr-frame'));
+  const choices = film.querySelector('.kr-controls');
+  const playback = film.querySelector('.kr-playback');
+  const playButton = playback.querySelector('button');
+  const position = film.querySelector('.kr-position');
+  let current = 0;
+  let timer = null;
+  function show(index) {
+    current = index;
+    scenes.forEach((scene, i) => {
+      const selected = i === index;
+      scene.hidden = !selected;
+      scene.classList.toggle('kr-current', selected);
+      scene.classList.remove('kr-paused');
+      choices.children[i].setAttribute('aria-pressed', String(selected));
+    });
+    position.textContent = (index + 1) + ' / ' + scenes.length + '　' + scenes[index].dataset.choice;
+  }
+  function stop(freeze) {
+    clearTimeout(timer);
+    timer = null;
+    if (freeze) scenes[current].classList.add('kr-paused');
+    playButton.textContent = current === scenes.length - 1 ? '↻ 最初から再生' : '▶ 連続再生';
+  }
+  function schedule() {
+    if (current === scenes.length - 1) { stop(false); return; }
+    timer = window.setTimeout(() => { show(current + 1); schedule(); }, 10200);
+  }
+  scenes.forEach((scene, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = scene.dataset.choice;
+    button.setAttribute('aria-controls', scene.id);
+    button.addEventListener('click', () => { show(i); stop(false); });
+    choices.appendChild(button);
+  });
+  playButton.addEventListener('click', () => {
+    if (timer !== null) { stop(true); return; }
+    if (current === scenes.length - 1) show(0);
+    scenes[current].classList.remove('kr-paused');
+    playButton.textContent = 'Ⅱ 一時停止';
+    schedule();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer !== null) stop(true); });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting && timer !== null) stop(true);
+    });
+    observer.observe(film);
+  }
+  choices.hidden = false;
+  playback.hidden = false;
+  film.dataset.ready = '';
+  show(0);
+})();
+</script>
+</figure>
+<figure class="kr-overview" id="kc-rule-wiring"><figcaption>設定を終えた workshop realm<small>矢印は client に割り当てた Client scope を指します。</small></figcaption>
+<div class="kr-row">
+<div class="kr-node"><small>ログインする client</small><code>portal-cli</code></div>
+<div class="kr-assignment">Default<i aria-hidden="true"></i></div>
+<div class="kr-node"><small>Client scope</small><code>call-orders</code><span>Audience mapper の宛先は注文 API</span></div>
+<div class="kr-node kr-input kr-field"><small>A に入る宛先</small><code>"aud": "orders-bff"</code></div></div>
+<div class="kr-row">
+<div class="kr-node"><small>交換を頼む client</small><code>orders-bff</code><span>client 認証と標準交換を On</span></div>
+<div class="kr-assignment">Optional<i aria-hidden="true"></i></div>
+<div class="kr-node"><small>Client scope</small><code>inventory.read</code><span>Audience mapper の宛先は在庫 API</span></div>
+<div class="kr-node kr-output kr-field"><small>B に入る宛先と操作</small><code>"aud": "inventory-api"</code><code>"scope": "inventory.read"</code></div></div>
+<footer><code>inventory-api</code> には B の受け手としての client ID を用意します。<code>inventory.read</code> を選べるようにする設定は、交換を頼む側の <code>orders-bff</code> に置きます。</footer></figure>
+<details id="kc-rule-questions"><summary>どこまで許したことになる？　別の CLI と別の宛先で考える</summary>
+<dl>
+<dt>別の CLI が取得した access token は、必ず拒否される？</dt><dd>この構成では、交換元を <code>portal-cli</code> 一つに限定する設定はしていません。依頼元とは別の client が取得した A について、Keycloak は A の宛先に、認証済みの依頼元 <code>orders-bff</code> が含まれるかを調べます。同じ realm の別の CLI で取得したトークンも、注文 API 宛てならこのチェックを通ります。</dd>
+<dt>注文 API が <code>audience=billing-api</code> と書けば、請求 API 用にも発行できる？</dt><dd>登録済みの請求 API があっても、この例の注文 API の発行設定が作る候補にその ID はありません。リクエストの <code>audience</code> で候補にない宛先を指定すると Keycloak は交換を拒否します。在庫を読む操作を実際に許すかは、B を受け取った在庫 API が判断します。</dd></dl>
+<p class="source-links"><a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java#L231-L254">元の A と依頼元を照合する処理</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java#L433-L441">候補にない宛先を拒否する処理</a></p></details>
+</section>
+
+<details id="kc-settings-preview"><summary>設定から発行結果を確かめる　A と B の JWT プレビュー</summary>
 <div class="kc-map" id="kc-map">
 <div class="kc-maphead"><h3>どの設定が JWT の宛先を決める？</h3><span class="kc-realm">realm / <b>workshop</b></span></div>
 <div class="kc-pick" role="group" aria-label="発行の場面を選ぶ" hidden>
@@ -2362,7 +2522,7 @@ form = urlencode({
 <label class="kc-switch" hidden><input type="checkbox" checked id="kc-allowed"><span>交換を許可 <code>Standard Token Exchange</code></span> <output for="kc-allowed">On</output></label>
 <p class="kc-explain kc-when-on"><b>なぜ依頼に <code>audience</code> も書くのか。</b> <code>scope</code> で使う設定を選び、<code>audience</code> でその候補から今回使う宛先に絞ります。注文 API は返ってきた B を在庫 API に渡します。<code>sub</code> が指す利用者は引き続き Alice です。</p>
 <p class="kc-explain kc-when-off" hidden>注文 API の <b>Standard Token Exchange</b> を On にすると、Keycloak は A と交換の要求を検証し、設定に沿って B を発行できます。</p>
-</div></div>
+</div></div></details>
 
 <h3>同じ realm に三つのアプリを登録する</h3>
 <p><strong>realm</strong> は利用者、アプリ、トークンの発行設定をまとめる単位です。ここでは管理画面で <b>Create realm</b> から <code>workshop</code> を作り、<b>Users</b> でこの realm にログインできる利用者 Alice を用意します。発行者は <code>https://id.example.com/realms/workshop</code> です。</p>
@@ -2379,7 +2539,7 @@ form = urlencode({
 <p>後掲の Basic 認証の例では <code>orders-bff</code> が <b>Credentials</b> の client secret を使います。Pod で固定 secret の配布を避ける場合は、<a href="#kc-pod-credentials" data-pod-credentials>ServiceAccount を使う設定</a>を選びます。利用者 Alice の身元は A が示すため、注文 API 自身のトークンを取る <code>client_credentials</code> は使いません。</p>
 
 <h3>マッパーを作り、発行を依頼する側に割り当てる</h3>
-<p><strong>client scope</strong> は発行時に一緒に使う設定のまとまりです。その中に置く <strong>Audience マッパー</strong> で「この API の Client ID を access token の <code>aud</code> に書く」と指定します。表の各列を上からたどると、図の A と B をそれぞれ設定できます。図の JWT には、この二つの設定に関わる値を抜き出しています。</p>
+<p><strong>client scope</strong> は発行時に一緒に使う設定のまとまりです。その中に置く <strong>Audience マッパー</strong> で「この API の Client ID を access token の <code>aud</code> に書く」と指定します。表の各列を上からたどると、A と B の発行に使う管理画面の値を確認できます。</p>
 <table class="kc-facts"><thead><tr><th scope="col">管理画面の項目</th><th scope="col">A　ログイン時</th><th scope="col">B　交換時</th></tr></thead><tbody>
 <tr><th scope="row">Client scope の Name</th><td><code>call-orders</code></td><td><code>inventory.read</code></td></tr>
 <tr><th scope="row">Include in token scope</th><td>Off</td><td>On</td></tr>
@@ -2431,7 +2591,7 @@ form = urlencode({
 @media(max-width:690px){#panel-terraform .tf-realms,#panel-terraform .tf-paths,#panel-terraform .tf-explain>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 <h3>Terraform で、注文と在庫のトークンを設定する</h3>
-<p>この HCL を使うのは Keycloak の管理者です。先にアプリと発行ルールを登録しておくと、あとで Alice がログインしたときに注文用の A が、注文 API が在庫を問い合わせるときに在庫用の B が発行されます。以下のコードはすべて同じ Terraform モジュールに置きます。</p>
+<p>この HCL を使うのは Keycloak の管理者です。先にアプリと発行ルールを登録しておくと、あとで Alice がログインしたときに注文用の A が、注文 API が在庫を問い合わせるときに在庫用の B が発行されます。以下のコードはすべて同じ Terraform モジュールに置きます。<a href="#kc-exchange-rules" data-show-tab="t-config">管理画面で交換ルールを組み立てる漫画を見る</a></p>
 <nav class="tf-links" aria-label="Terraform の設定を選ぶ"><a href="#kc-tf-realm" data-show-tab="t-terraform">realm と発行者</a><a href="#kc-tf-clients" data-show-tab="t-terraform">3 つの client</a><a href="#kc-tf-audience" data-show-tab="t-terraform">Client scope と mapper</a><a href="#kc-tf-assign" data-show-tab="t-terraform">Default と Optional</a></nav>
 <details id="kc-tf-realm" class="kc-terraform-part" open><summary>realm を作る　Alice はどこにログインする？</summary>
 <p>同じ Keycloak サーバーでも、利用者、アプリ、ログイン設定を別々に管理できます。Keycloak では、この管理単位を <b>realm（レルム）</b> と呼びます。OIDC を使うアプリから見ると、各 realm は URL で識別できる別々の発行者（issuer）です。</p>
@@ -2720,6 +2880,10 @@ function openLinkedSetup() {
   showTab(index);
   for (let el = target; el && el !== panel; el = el.parentElement) {
     if (el.tagName === 'DETAILS') el.open = true;
+  }
+  const scene = target.closest('.kc-path, .kr-frame');
+  if (scene?.hidden) {
+    panel.querySelector('button[aria-controls="' + scene.id + '"]')?.click();
   }
   target.scrollIntoView({block:'start',behavior:'instant'});
 }
