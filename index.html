@@ -1646,9 +1646,6 @@ B  iat 1796817630   12:00:30 UTC
 
 <section id="authz" class="chapter" aria-labelledby="authz-title">
 <style>#authz .az-lead{font-size:clamp(16px,1.6vw,19px)}
-#authz .az-questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 24px}
-#authz .az-questions>div{margin:0;padding:9px 14px 12px;background:#fffdf5;border:1px solid #b9b6a9;border-top:3px solid #405a7d;border-radius:7px}
-#authz .az-questions dt{font-weight:730}#authz .az-questions dd{margin:3px 0 0;font-size:.91rem;line-height:1.65}
 #authz .az-film{border:2px solid #263248;border-radius:12px 7px 12px 7px;box-shadow:2px 3px 0 #d5d1c5;background:#fffaf0;overflow:hidden;margin:12px 0 20px;color:#1d2a40}
 #authz .az-film figcaption{padding:10px clamp(12px,2.5vw,26px);background:#1c2941;color:white;font-weight:710;font-size:1.04rem}
 #authz [hidden]{display:none!important}
@@ -1670,14 +1667,189 @@ B  iat 1796817630   12:00:30 UTC
 #authz .authz-config table{font-size:.9rem}#authz .authz-config :is(th,td){padding:6px 9px}
 #authz .authz-grants{margin:12px 0}#authz .authz-grants>div{border-left:3px solid #aebbb5;padding:5px 11px;margin-bottom:6px}#authz .authz-grants dt{font-weight:700}#authz .authz-grants dd{margin:.2rem 0;font-size:.92rem}
 #authz .az-film[data-cut] .permit-stage *{transition:none!important;animation:none!important}
-@media(max-width:740px){#authz .az-questions{grid-template-columns:1fr;gap:5px}#authz .az-questions>div{padding:7px 11px;border-top:1px solid #b9b6a9;border-left:3px solid #405a7d}#authz .az-questions dd{margin:1px 0}#authz .az-control label{margin-left:0;flex-basis:100%}}
+@media(max-width:740px){#authz .az-control label{margin-left:0;flex-basis:100%}}
 @media(max-width:420px){.mast nav{gap:6px}.mast .wordmark{font-size:11px}#authz .az-picker{gap:5px}#authz .az-picker span{flex-basis:100%}#authz .az-film button{padding:4px 7px}}
 </style>
 <header><div class="chapter-kicker">Access token / kubectl / ServiceAccount</div><h2 id="authz-title">ログインできたら、どこまで操作できる？</h2>
 <p class="az-lead">Alice は西倉庫の担当者です。在庫 API 宛ての正しいトークンを持っていると、東倉庫の在庫も読めるでしょうか。<b>誰の要求かを確かめるのが認証。その人に、この対象への操作を許すかを決めるのが認可です。</b></p></header>
-<dl class="az-questions"><div><dt><code>aud</code>　どこで使える？</dt><dd><code>inventory-api</code> はトークンの宛先です。宛先が合うだけでは、在庫を読む権限は付きません。</dd></div>
-<div><dt><code>scope</code>　どの操作を委任する？</dt><dd>在庫 API では <code>inventory.read</code> を「在庫を読む」と定義します。発行された scope がその操作を含むかを API が確認します。</dd></div>
-<div><dt>認可ルール　誰が何を操作できる？</dt><dd>在庫 API は Alice の担当倉庫を調べます。Kubernetes API は RBAC で、ユーザー・グループ・ServiceAccount に許された操作を調べます。</dd></div></dl>
+<section id="scope-or-groups" aria-labelledby="sg-question">
+<style>
+#scope-or-groups{color:#202c43;margin:1.9rem 0 2.2rem}
+#scope-or-groups h3{font-size:clamp(1.4rem,2.7vw,2rem);line-height:1.3;margin:0 0 .6rem}
+#scope-or-groups h4.sg-subhead{font-size:clamp(1.08rem,1.9vw,1.4rem);margin:1.3rem 0 .55rem}
+#scope-or-groups .sg-design-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+#scope-or-groups .sg-choice{min-width:0;padding:.7rem .9rem;background:#fff8ec;border:1px solid #cbb89c;border-top:4px solid #915033;border-radius:7px}
+#scope-or-groups .sg-choice+.sg-choice{border-color:#c2bfd2;border-top-color:#655186;background:#f5f2fa}
+#scope-or-groups .sg-choice h5{margin:0;font-size:1rem;line-height:1.5}
+#scope-or-groups .sg-choice p{margin:.35rem 0 0;line-height:1.65}
+#scope-or-groups .sg-policy{border-left:3px solid #38705b;margin:1rem 0;padding:.15rem .8rem;background:#f0f5ee}
+#scope-or-groups .sg-policy p{margin:.35rem 0}
+#scope-or-groups .sg-aws{margin:1.1rem 0;border:1px solid #b5b9bf;border-radius:8px;background:#fffdf7;overflow:hidden}
+#scope-or-groups .sg-aws h4{margin:0;padding:.65rem .85rem;font-size:1.12rem;line-height:1.5;color:#fff;background:#2d3848}
+#scope-or-groups .sg-aws dl{margin:0}#scope-or-groups .sg-aws dl>div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr);gap:.3rem 1.1rem;padding:.65rem .85rem;align-items:start}
+#scope-or-groups .sg-aws dl>div+div{border-top:1px dashed #c6c1b6}#scope-or-groups .sg-aws dt{font-weight:700}#scope-or-groups .sg-aws dd{margin:0;line-height:1.65}
+#scope-or-groups .sg-aws .source-links{padding:0 .85rem .6rem;margin:.3rem 0}
+#scope-or-groups code{overflow-wrap:anywhere}
+@media(max-width:650px){#scope-or-groups .sg-aws dl>div,#scope-or-groups .sg-design-grid{grid-template-columns:1fr}}
+</style>
+<h3 id="sg-question"><code>scope</code> と <code>groups</code>、何を見て許可する？</h3>
+<p>「注文 API に、今回どの操作を任せたか」を表すのが access token の <b>scope</b>。「Alice は、どのグループのメンバーか」を伝えるのが <b>groups</b> です。どちらを調べるかは、受け手が何を確かめたいかで決まります。</p>
+<figure id="sg-cinema" aria-labelledby="sg-cinema-heading">
+<style>
+#sg-cinema{--sg-ink:#233049;--sg-rule:#b7b2a5;min-width:0;margin:1rem 0 1.4rem;border:2px solid var(--sg-ink);border-radius:13px 7px 13px 7px;box-shadow:3px 3px #d8d3c4;background:#fffaf0;overflow:hidden;color:var(--sg-ink)}
+#sg-cinema [hidden]{display:none!important}
+#sg-cinema figcaption{display:block;color:#fff;background:#20314a;padding:.65rem clamp(.75rem,2.5vw,1.4rem);font-weight:720;font-size:clamp(1.02rem,1.8vw,1.2rem)}
+#sg-cinema .sg-choices,#sg-cinema .sg-playback{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;background:#f0ede3;padding:.55rem clamp(.65rem,2.5vw,1.35rem)}
+#sg-cinema .sg-choices{border-bottom:1px solid var(--sg-rule)}
+#sg-cinema button{background:#fffcf6;font:650 .88rem/1.4 var(--sans);color:var(--sg-ink);border:1px solid #969aa0;border-radius:6px;min-height:36px;cursor:pointer;padding:.34rem .68rem}
+#sg-cinema .sg-choices button[aria-pressed=true],#sg-cinema .sg-playback button[data-sg-play]{background:#263b57;border-color:#263b57;color:#fff}
+#sg-cinema button:focus-visible{outline:3px solid #996316;outline-offset:2px}
+#sg-cinema .sg-frame{padding:.85rem clamp(.65rem,2.5vw,1.35rem) .9rem}
+#sg-cinema .sg-frame+.sg-frame{border-top:1px dashed var(--sg-rule)}
+#sg-cinema[data-ready] .sg-frame+.sg-frame{border-top:none}
+#sg-cinema .sg-caption{display:flex;gap:.7rem;align-items:center}#sg-cinema .sg-caption svg{flex:none}
+#sg-cinema .sg-caption svg{width:3.8rem;height:3.8rem}
+#sg-cinema .sg-caption>div{position:relative;border:1.5px solid #354156;background:#fffefa;border-radius:9px 6px 9px 6px;padding:.3rem .75rem;min-width:0}
+#sg-cinema .sg-caption>div:before{content:"";width:.5rem;height:.5rem;position:absolute;left:-.35rem;top:48%;transform:rotate(45deg);border:solid #354156;border-width:0 0 1.5px 1.5px;background:#fffefa}
+#sg-cinema .sg-caption span,#sg-cinema .sg-caption strong{display:block}
+#sg-cinema .sg-caption span{font-size:.75rem;font-weight:650;color:#605544}
+#sg-cinema .sg-caption strong{font-size:clamp(1rem,1.7vw,1.22rem);line-height:1.55;overflow-wrap:anywhere}
+#sg-cinema .sg-setup{margin:.55rem 0 .7rem;line-height:1.65;font-size:.94rem}
+#sg-cinema .sg-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+#sg-cinema .sg-lane{--sg-color:#324a83;display:flex;flex-direction:column;min-width:0;background:white;border:1.5px solid #495167;border-radius:8px 6px 8px 6px;overflow:hidden}
+#sg-cinema .sg-lane.sg-kube{--sg-color:#316958}
+#sg-cinema .sg-lane>header{display:flex;align-items:center;gap:.45rem;padding:.35rem .65rem;background:#e6eafb;border-bottom:1px solid #a5b3d0}
+#sg-cinema .sg-lane.sg-kube>header{background:#e1efe6;border-color:#a7c6b9}
+#sg-cinema .sg-lane>header svg{width:2.15rem;height:2.15rem;flex:none}
+#sg-cinema .sg-proof{align-self:flex-start;max-width:calc(100% - 1.3rem);margin:.6rem .65rem .15rem;padding:.2rem .55rem .32rem;border:1px solid var(--sg-color);border-left:4px solid var(--sg-color);border-radius:4px}
+#sg-cinema .sg-proof span{display:block;font-size:.76rem;color:#4d5766;font-weight:620}
+#sg-cinema .sg-proof code{font-family:Menlo,Consolas,monospace;font-size:.86rem;overflow-wrap:anywhere;background:none;color:#1b2943;padding:0;font-weight:650}
+#sg-cinema .sg-check{padding:.25rem .65rem .55rem}
+#sg-cinema .sg-check strong{font-size:.91rem;color:var(--sg-color)}
+#sg-cinema .sg-check p{font-size:.91rem;line-height:1.65;margin:.18rem 0 0;overflow-wrap:anywhere}
+#sg-cinema .sg-decision{display:flex;align-items:center;gap:.6rem;margin-top:auto;padding:.42rem .65rem;font-size:.87rem;font-weight:650;border-top:1px dashed #b2b1a6}
+#sg-cinema .sg-decision strong{transform:rotate(-3deg);padding:.03rem .45rem;border:2px solid;border-radius:4px;font-weight:800}
+#sg-cinema .sg-allow{color:#24563f;background:#eff6ec}#sg-cinema .sg-deny{color:#843f2a;background:#fbede5}
+#sg-cinema .sg-playback{border-top:1px solid var(--sg-rule)}#sg-cinema .sg-position{font-size:.89rem;font-weight:650}
+@keyframes sg-signed-arrives{from{opacity:.32;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes sg-rule-check{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sg-result-stamp{from{opacity:.25;transform:scale(1.24) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+@media(prefers-reduced-motion:no-preference){#sg-cinema[data-ready] .sg-active .sg-proof{animation:sg-signed-arrives .47s ease-out both}#sg-cinema[data-ready] .sg-active .sg-check{animation:sg-rule-check .38s .42s ease-out both}#sg-cinema[data-ready] .sg-active .sg-decision strong{animation:sg-result-stamp .36s .84s ease-out both}}
+@media(max-width:680px){#sg-cinema .sg-panels{grid-template-columns:minmax(0,1fr)}#sg-cinema .sg-caption svg{width:3rem;height:3rem}}
+@media(max-width:420px){#sg-cinema .sg-choices{gap:.32rem}#sg-cinema .sg-choices button{font-size:.80rem}}
+@media print{#sg-cinema .sg-choices,#sg-cinema .sg-playback{display:none!important}#sg-cinema .sg-frame[hidden]{display:block!important}#sg-cinema .sg-frame{break-inside:avoid}}
+</style>
+<figcaption id="sg-cinema-heading">同じ Alice が在庫と Pod を見る。どの条件で結果が変わる？</figcaption>
+<div class="sg-choices" role="group" aria-label="比べる場面" hidden></div>
+<div class="sg-frames"><section class="sg-frame" data-label="両方とも許可" aria-label="1 場面目　両方とも許可">
+<header class="sg-caption"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-alice"/></svg><div><span>Alice</span><strong>「西倉庫の在庫と、team-a の Pod 一覧を見たい」</strong></div></header>
+<p class="sg-setup">Alice が注文用 CLI から Keycloak にログインし、CLI が受け取った A を注文 API に渡します。注文 API は自分の資格情報で Keycloak に認証し、A を <code>subject_token</code> に入れて交換を依頼します。返ってきた B を在庫 API に送ります。一方、kubectl は Alice が kubelogin で Keycloak から取得した ID token を Kubernetes API server に送ります。</p>
+<div class="sg-panels"><section class="sg-lane sg-app" aria-label="在庫 API"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><strong>在庫 API</strong></header>
+<div class="sg-proof"><span>access token B の抜粋</span><code>&quot;scope&quot;: &quot;inventory.read&quot;</code></div>
+<div class="sg-check"><strong>西倉庫 west</strong><p>B に読み取り scope があり、担当者表でも西倉庫は Alice の担当。</p></div>
+<div class="sg-decision sg-allow"><strong>許可</strong><span>在庫数を返す</span></div></section><section class="sg-lane sg-kube" aria-label="Kubernetes API server"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#permit-kube-glyph"/></svg><strong>Kubernetes API server</strong></header>
+<div class="sg-proof"><span>ID token の抜粋</span><code>&quot;groups&quot;: [&quot;pod-readers&quot;]</code></div>
+<div class="sg-check"><strong>team-a の Pod 一覧</strong><p>API server が所属を oidc:pod-readers と読み取り、RoleBinding を通じて Role の list pods が使える。</p></div>
+<div class="sg-decision sg-allow"><strong>許可</strong><span>Pod 一覧を返す</span></div></section></div></section>
+<section class="sg-frame" data-label="scope 名を載せずに発行" aria-label="2 場面目　scope 名を載せずに発行">
+<header class="sg-caption"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-alice"/></svg><div><span>Alice</span><strong>「私の所属は同じ。B に読み取り scope が載らなくなったら？」</strong></div></header>
+<p class="sg-setup">教材の設定を一か所だけ変えます。Keycloak 管理者が inventory.read の「Include in token scope」を Off にし、注文 API が同じ scope と audience を指定して再び交換を依頼します。宛先を設定する mapper は引き続き動きます。</p>
+<div class="sg-panels"><section class="sg-lane sg-app" aria-label="在庫 API"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><strong>在庫 API</strong></header>
+<div class="sg-proof"><span>新しく発行した B の抜粋</span><code>scope に inventory.read がない</code></div>
+<div class="sg-check"><strong>西倉庫 west</strong><p>宛先は inventory-api。担当者でも、この B で在庫を読む条件を満たせない。</p></div>
+<div class="sg-decision sg-deny"><strong>拒否</strong><span>403 insufficient_scope</span></div></section><section class="sg-lane sg-kube" aria-label="Kubernetes API server"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#permit-kube-glyph"/></svg><strong>Kubernetes API server</strong></header>
+<div class="sg-proof"><span>元の ID token の抜粋</span><code>&quot;groups&quot;: [&quot;pod-readers&quot;]</code></div>
+<div class="sg-check"><strong>team-a の Pod 一覧</strong><p>グループへの所属も RoleBinding も同じ。こちらの依頼は引き続き通る。</p></div>
+<div class="sg-decision sg-allow"><strong>許可</strong><span>Pod 一覧を返す</span></div></section></div></section>
+<section class="sg-frame" data-label="読む倉庫を変える" aria-label="3 場面目　読む倉庫を変える">
+<header class="sg-caption"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-alice"/></svg><div><span>Alice</span><strong>「元の B をそのまま出して、東倉庫も見せてと言ったら？」</strong></div></header>
+<p class="sg-setup">最初の 2 枚はどちらも有効期限内です。在庫を見る依頼の宛先は同じ API のまま、読む倉庫だけを west から east に変えます。</p>
+<div class="sg-panels"><section class="sg-lane sg-app" aria-label="在庫 API"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><strong>在庫 API</strong></header>
+<div class="sg-proof"><span>元の access token B の抜粋</span><code>&quot;scope&quot;: &quot;inventory.read&quot;</code></div>
+<div class="sg-check"><strong>東倉庫 east</strong><p>読み取り scope はある。でも東倉庫の担当者表に Alice がいない。</p></div>
+<div class="sg-decision sg-deny"><strong>拒否</strong><span>403 担当外</span></div></section><section class="sg-lane sg-kube" aria-label="Kubernetes API server"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#permit-kube-glyph"/></svg><strong>Kubernetes API server</strong></header>
+<div class="sg-proof"><span>元の ID token の抜粋</span><code>&quot;groups&quot;: [&quot;pod-readers&quot;]</code></div>
+<div class="sg-check"><strong>team-a の Pod 一覧</strong><p>クラスタへの依頼と RBAC の設定は最初と同じ。</p></div>
+<div class="sg-decision sg-allow"><strong>許可</strong><span>Pod 一覧を返す</span></div></section></div></section>
+<section class="sg-frame" data-label="RoleBinding を外す" aria-label="4 場面目　RoleBinding を外す">
+<header class="sg-caption"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-alice"/></svg><div><span>Alice</span><strong>「グループ名が残っていても、Pod を見られなくなる？」</strong></div></header>
+<p class="sg-setup">最初の西倉庫と Pod 一覧の依頼に戻ります。今度はクラスタ管理者が team-a の RoleBinding「pod-lister-for-people」を外した場合です。この例で Pod 一覧を許す割り当てはこの一つです。</p>
+<div class="sg-panels"><section class="sg-lane sg-app" aria-label="在庫 API"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><strong>在庫 API</strong></header>
+<div class="sg-proof"><span>元の access token B の抜粋</span><code>&quot;scope&quot;: &quot;inventory.read&quot;</code></div>
+<div class="sg-check"><strong>西倉庫 west</strong><p>在庫 API は読み取り scope と倉庫の担当者表を確認する。クラスタの設定変更はこの判定に影響しない。</p></div>
+<div class="sg-decision sg-allow"><strong>許可</strong><span>在庫数を返す</span></div></section><section class="sg-lane sg-kube" aria-label="Kubernetes API server"><header><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#permit-kube-glyph"/></svg><strong>Kubernetes API server</strong></header>
+<div class="sg-proof"><span>元の ID token の抜粋</span><code>&quot;groups&quot;: [&quot;pod-readers&quot;]</code></div>
+<div class="sg-check"><strong>team-a の Pod 一覧</strong><p>所属は oidc:pod-readers のまま。このグループに Role「pod-lister」を結ぶ RoleBinding がない。</p></div>
+<div class="sg-decision sg-deny"><strong>拒否</strong><span>403 Forbidden</span></div></section></div></section></div>
+<div class="sg-playback" hidden><button type="button" data-sg-play>▶ 連続再生</button><span class="sg-position" aria-live="polite" aria-atomic="true"></span></div>
+<script>
+(() => {
+  const comic = document.getElementById('sg-cinema');
+  const frames = Array.from(comic.querySelectorAll('.sg-frame'));
+  const choices = comic.querySelector('.sg-choices');
+  const playback = comic.querySelector('.sg-playback');
+  const play = playback.querySelector('button');
+  const position = playback.querySelector('.sg-position');
+  let current = 0;
+  let timer = null;
+  function stop() {
+    window.clearTimeout(timer);
+    timer = null;
+    play.textContent = current === frames.length - 1 ? '↻ 最初から再生' : '▶ 連続再生';
+  }
+  function show(next) {
+    current = next;
+    frames.forEach((frame, i) => {
+      frame.hidden = i !== current;
+      frame.classList.toggle('sg-active', i === current);
+      choices.children[i].setAttribute('aria-pressed', String(i === current));
+    });
+    position.textContent = (current + 1) + ' / ' + frames.length + '　' + frames[current].dataset.label;
+  }
+  function advance() {
+    if (current === frames.length - 1) { stop(); return; }
+    timer = window.setTimeout(() => { show(current + 1); advance(); }, 8500);
+  }
+  frames.forEach((frame, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = frame.dataset.label;
+    button.addEventListener('click', () => { show(i); stop(); });
+    choices.appendChild(button);
+  });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (current === frames.length - 1) show(0);
+    play.textContent = 'Ⅱ 一時停止';
+    advance();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  choices.hidden = false;
+  playback.hidden = false;
+  comic.dataset.ready = '';
+  show(0);
+})();
+</script></figure>
+<h4 id="sg-design" class="sg-subhead">自分たちのアプリでは、どこを決めればいい？</h4>
+<div class="sg-design-grid">
+<article class="sg-choice"><h5>アプリに委任する操作を絞りたい</h5><p>API の開発者が <code>inventory.read</code> を「在庫の読み取り」と定義し、発行者に登録します。注文 API はこの scope を要求し、Keycloak が発行設定に従って付与します。在庫 API は、届いた B に必要な scope があるかを<b>リクエストごとに</b>確認します。</p></article>
+<article class="sg-choice"><h5>所属が同じ人に、同じ操作を許したい</h5><p>管理者が Keycloak で Alice を <code>pod-readers</code> に加えます。クラスタ管理者は、そのグループに <code>team-a</code> の Pod 一覧を許す Role を結び付けます。所属を決める人と、その所属に何を許すかを決める人は別でも構いません。</p></article></div>
+<div class="sg-policy"><p><b>同じ API で両方を使うこともできます。</b> 例えば、西倉庫の担当者をグループで管理する設計なら、在庫 API は、検証済みの B に <code>scope</code> として <code>inventory.read</code> があり、かつ <code>groups</code> に西倉庫の担当グループがあるときに許可できます。その場合は Keycloak が <b>B 自体に所属を載せる設定</b>も必要です。このガイドの在庫 API は担当をアプリの表で管理するため、B に <code>groups</code> は要りません。</p></div>
+<details class="authz-config"><summary>scope 名やグループ名は自由？　リクエストに書けば使える？</summary>
+<p><b>名前と利用条件は、発行者と受け手の間でそろえます。</b> OAuth 2.0 は <code>scope</code> の要求と付与の仕組みを定めています。<code>inventory.read</code> はアプリが付けた名前です。クライアントは希望する範囲を送れますが、実際にどこまで認めるかは発行者が決めます。OIDC のログイン要求で使う <code>openid</code> のように、仕様で名前と意味が決まっている scope もあります。<a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3">OAuth 2.0 の scope</a> · <a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html#AuthRequest">OIDC の認証要求</a></p>
+<p><b>グループ名は所属を管理する側が決めます。</b> OIDC Core は、すべての ID token に <code>groups</code> を要求していません。この例では Keycloak の Group Membership マッパーが Alice の所属を文字列の配列にし、Kubernetes が <code>groups</code> をグループ名として読みます。<code>groups</code> は JWT access token で所属を伝える claim としても規定されています。<a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html#IDToken">OIDC の ID token</a> · <a href="https://www.rfc-editor.org/rfc/rfc9068.html#section-2.2.3.1">JWT access token の groups</a> · <a href="https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens">Kubernetes の claim の対応付け</a></p>
+<p>例えば Dex という発行者では、<code>groups</code> scope を要求すると、ログインした人の所属情報を受け取れます。これを送っても Alice の所属は変わりません。このガイドの Keycloak は <code>kubernetes-cli</code> 専用のマッパーで所属を載せる設定です。<a href="https://dexidp.io/docs/configuration/custom-scopes-claims-clients/">Dex の Scopes and Claims</a></p></details>
+<section id="sg-iam" class="sg-aws" aria-labelledby="sg-aws-title"><h4 id="sg-aws-title">AWS IAM で考えると、どの設定に近い？</h4>
+<dl>
+<div><dt>IAM user group にポリシーを付ける</dt><dd>複数人への一括付与は、Kubernetes の <code>RoleBinding</code> で <code>kind: Group</code> を指定する形に近いです。JWT の <code>groups</code> が伝えるのは所属先の名前で、具体的な操作は Role のルールに書きます。</dd></div>
+<div><dt>IAM user にポリシーを直接付ける</dt><dd>Alice だけに許可したいなら、Kubernetes での対応例は <code>kind: User</code> を <code>oidc:alice-42</code> にして Role を結び付けることです。OAuth の <code>scope</code> を発行しただけで Alice に恒久的な権限が付くことはありません。</dd></div>
+<div><dt>IAM role を引き受ける（AssumeRole）</dt><dd>許可された主体がロールの一時資格情報を得る操作です。Alice の <code>groups</code> に所属名が載るだけで、新たな資格情報を得たりロールを引き受けたりすることはありません。</dd></div>
+<div><dt>STS の session policy で今回の範囲を絞る</dt><dd>「今回の資格情報で使える操作を絞る」という点は <code>scope</code> に近いです。AWS はロールの権限と session policy の共通部分を評価します。OAuth の例では、在庫 API が <code>inventory.read</code> という名前を解釈し、さらに Alice の担当倉庫を照合します。</dd></div>
+</dl><p class="source-links"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html">AWS の IAM user group</a> · <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html">IAM role</a> · <a href="https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html">AssumeRole と session policy</a> · <a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/#rolebinding-and-clusterrolebinding">Kubernetes の RoleBinding</a></p></section>
+</section>
+
+<h3>同じトークンで、操作する対象を変えたら？</h3>
+<p><code>aud</code> はトークンの宛先です。在庫 API が「自分宛ての B だ」と確認しても、まだ倉庫を読む許可は確定しません。西倉庫と東倉庫、または Kubernetes の namespace を切り替えてみてください。</p>
 <figure class="az-film" aria-labelledby="az-film-title"><figcaption id="az-film-title">同じ認証情報のまま、要求する対象を変えてみる</figcaption>
 <div class="az-picker" hidden role="group" aria-label="認証と認可の例を選ぶ"><span>誰がどこを呼ぶ？</span><button type="button" data-example="app">自作の在庫 API</button><button type="button" data-example="human">人の kubectl</button><button type="button" data-example="pod">Pod の ServiceAccount</button></div>
 <style>
@@ -1750,7 +1922,7 @@ B  iat 1796817630   12:00:30 UTC
 <details open class="az-text"><summary>3 例の流れを文章で読む</summary><section data-example="app" data-prompt="調べる倉庫" data-allow="西倉庫（west）" data-deny="東倉庫（east）" data-settings="在庫 API のルートと担当者表を見る"><h4>自作の在庫 API</h4><ol><li data-scene="0" data-speaker="注文 API"><b>「Alice の注文で在庫を調べたい。在庫 API 宛ての B をください」</b> <span>Alice のログインで CLI が取得した A を、注文 API が自分の資格情報で Keycloak に提示します。RFC 8693 の交換で受け取る B は <code>aud=inventory-api</code>、<code>scope=inventory.read</code> です。</span></li><li data-scene="1" data-speaker="在庫 API"><b>「私宛ての B だ。操作するのは Alice だね」</b> <span>注文 API が送った B の署名・発行者・期限・宛先を検証します。ここで <code>sub=alice-42</code> と確認できても、まだ在庫数は返しません。</span></li><li data-scene="2" data-speaker="在庫 API"><b>「読む操作は委任されている。次は、どの倉庫を読める人かな？」</b> <span>このルートは <code>inventory.read</code> を求めます。さらにアプリの担当者表で、発行者と Alice の <code>sub</code> と、要求された倉庫を照合します。</span></li><li data-scene="3" data-speaker="在庫 API"><div data-result="allow"><b>「西倉庫は Alice の担当。在庫は 12 個です」</b> <span>同じ B の読み取り scope と担当者表の両方が一致し、<code>200 OK</code> で在庫数を返します。</span></div><div data-result="deny"><b>「東倉庫は別の人の担当です」</b> <span>B の署名・宛先・scope は西倉庫のときと同じです。担当者表に Alice と東倉庫の組がないので、在庫 API が <code>403 Forbidden</code> を返します。</span></div></li></ol></section><section data-example="human" data-prompt="team-a で一覧を取得" data-allow="Pod（pods）" data-deny="Secret（secrets）" data-settings="Keycloak のグループ、kubelogin、RoleBinding を見る"><h4>人の kubectl</h4><ol><li data-scene="0" data-speaker="Alice"><b>「kubectl で team-a の作業状況を見たい」</b> <span>kubectl が kubelogin を起動し、Alice はブラウザーで Keycloak にログインします。kubelogin が OIDC の認可コードフローで <code>kubernetes-cli</code> 宛ての ID token を取得し、kubectl に返します。</span></li><li data-scene="1" data-speaker="kube-apiserver"><b>「ID token を検証できた。Alice は pod-readers のメンバーだ」</b> <span>kubectl が ID token を提示します。API server は発行者・署名・宛先・期限を検証し、設定に従って <code>sub</code> をユーザー <code>oidc:alice-42</code> に、<code>groups</code> をグループ <code>oidc:pod-readers</code> に読み替えます。</span></li><li data-scene="2" data-speaker="kube-apiserver"><b>「このグループに結び付いた Role は何を許している？」</b> <span><code>team-a</code> の RoleBinding がグループ <code>oidc:pod-readers</code> を Role <code>pod-lister</code> に結び付けます。その Role のルールは <code>pods</code> を <code>list</code> する操作です。</span></li><li data-scene="3" data-speaker="kube-apiserver"><div data-result="allow"><b>「Pod の一覧なら読めます」</b> <span><code>kubectl get pods -n team-a</code> に必要なのは <code>list pods</code>。Role の操作・リソースと namespace が一致し、Alice の kubectl に一覧が返ります。</span></div><div data-result="deny"><b>「同じログインでも、Secret の一覧を読む許可はありません」</b> <span><code>kubectl get secrets -n team-a</code> は <code>list secrets</code> です。認証は成功していますが、この例の Role は Secret を含まないので <code>403 Forbidden</code> です。</span></div></li></ol></section><section data-example="pod" data-prompt="team-a で一覧を取得" data-allow="Pod（pods）" data-deny="Secret（secrets）" data-settings="Pod の ServiceAccount と専用の RoleBinding を見る"><h4>Pod の ServiceAccount</h4><ol><li data-scene="0" data-speaker="kubelet"><b>「この Pod に、reporter として API を呼ぶトークンを届けます」</b> <span>Pod の <code>serviceAccountName</code> は <code>reporter</code>。kubelet が Kubernetes の TokenRequest API で Pod に紐付く短命なトークンを受け取り、ファイルとしてマウントし、期限前に更新します。</span></li><li data-scene="1" data-speaker="kube-apiserver"><b>「このリクエストの送り手は team-a の reporter だ」</b> <span>Pod 内のアプリがマウントされたトークンを Bearer で提示します。API server は署名・期限・API 用の宛先とトークンの紐付けを検証し、<code>system:serviceaccount:team-a:reporter</code> と認証します。</span></li><li data-scene="2" data-speaker="kube-apiserver"><b>「この ServiceAccount 用の RoleBinding を照合しよう」</b> <span>別の RoleBinding が、種類 <code>ServiceAccount</code>、namespace <code>team-a</code>、名前 <code>reporter</code> を、人の例と同じ <code>pod-lister</code> Role に結び付けています。</span></li><li data-scene="3" data-speaker="kube-apiserver"><div data-result="allow"><b>「reporter に team-a の Pod 一覧を返します」</b> <span>Pod 内のアプリの <code>GET /api/v1/namespaces/team-a/pods</code> は <code>list pods</code> に対応します。Role の許可に一致し、<code>200 OK</code> です。</span></div><div data-result="deny"><b>「reporter に Secret の一覧は返せません」</b> <span>同じ ServiceAccount の有効なトークンでも、要求は <code>list secrets</code> に変わりました。これを認める RoleBinding がないので、<code>403 Forbidden</code> です。</span></div></li></ol></section></details>
 </figure>
 <h3>権限はどこで設定する？</h3>
-<p>自作 API で外部のクライアントに「読めるが更新はできない」といった上限を設けるなら、操作に scope を対応させます。同じ操作でも利用者や対象によって許可が変わる場合は、API 側で所有者・所属・担当範囲も照合します。</p>
+<p>在庫 API のハンドラー、Alice がログインする kubectl、クラスタ内の Pod の順に、トークンに載る情報と受け手の設定を見られます。</p>
 <details id="authz-app-config" class="authz-config">
 <summary>自作 API の設定例　どのルートに何の権限を求める？</summary>
 <p>注文 API が Alice のために <code>GET /warehouses/west/items/sku-42/stock</code> を呼びます。在庫 API の開発者は、このルートに「在庫の読み取り」と「指定された倉庫の担当者」の両方を求める、と決めます。</p>
@@ -1786,7 +1958,7 @@ return stock.getAvailable({ warehouseId, sku });</code></pre>
 <p>Alice が <code>kubectl get pods -n team-a</code> を打つと、kubectl は kubeconfig の <code>exec</code> に登録した kubelogin を起動します。初回はブラウザーで Keycloak にログインします。kubelogin が取得した <b>ID token</b> を kubectl が Bearer として API server に送り、API server が署名・発行者・期限・宛先を検証します。これは Kubernetes API に直接接続する構成です。取得した ID token をそのまま認証に使えるため、この経路で RFC 8693 の交換は使いません。</p>
 <details><summary>Keycloak のグループを Kubernetes で使える名前にする</summary>
 <p><b>Keycloak の管理者</b>は <code>workshop</code> realm に、公開 client <code>kubernetes-cli</code> と、一意な名前のグループ <code>pod-readers</code> を作り、Alice をグループに加えます。client は <b>Standard flow</b> を有効、PKCE を <code>S256</code> にし、戻り先として <code>http://127.0.0.1:8000/</code> を登録します。</p>
-<p><b>Clients → kubernetes-cli → Client scopes → kubernetes-cli-dedicated → Mappers</b> で <b>Group Membership</b> を追加します。<b>Token Claim Name</b> を <code>groups</code>、<b>Full group path</b> を Off、<b>Add to ID token</b> を On にすると、ID token に <code>"groups": ["pod-readers"]</code> が入ります。<code>groups</code> はここで追加する claim です。</p>
+<p><b>Clients → kubernetes-cli → Client scopes → kubernetes-cli-dedicated → Mappers</b> で <b>Group Membership</b> を追加します。<b>Token Claim Name</b> を <code>groups</code>、<b>Full group path</b> を Off、<b>Add to ID token</b> を On にすると、ID token に <code>"groups": ["pod-readers"]</code> が入ります。<code>groups</code> はここで追加する claim です。<a href="#scope-or-groups">scope と groups をどう使い分けるか、漫画で見る</a></p>
 <pre><code class="language-json">{
   "iss": "https://id.example.com/realms/workshop",
   "sub": "alice-42",
@@ -2329,7 +2501,7 @@ form = urlencode({
 
 <details class="kc-terraform-part" id="kc-tf-audience"><summary>Client scope と Audience mapper を作る　JWT のどこに何が入る？</summary>
 <p><b>Client scope</b> は、Keycloak がトークンを発行するときに使う設定を、名前を付けてまとめたものです。中に置く <b>mapper（マッパー）</b> が、どの値をどの JWT 項目に入れるかを決めます。ここで使う <b>Audience mapper</b> の仕事は、アクセス先の API を <code>aud</code> に加えることです。</p>
-<p>下の HCL では、二つの問いを別々に設定しています。<code>included_client_audience</code> は「どの API 宛て？」、<code>include_in_token_scope</code> は「この設定の名前も access token の <code>scope</code> に載せる？」です。後者の <code>scope</code> は、発行者が今回認めた操作の範囲を API に伝える文字列です。</p>
+<p>下の HCL では、二つの問いを別々に設定しています。<code>included_client_audience</code> は「どの API 宛て？」、<code>include_in_token_scope</code> は「この設定の名前も access token の <code>scope</code> に載せる？」です。後者の <code>scope</code> は、発行者が今回認めた操作の範囲を API に伝える文字列です。<a href="#scope-or-groups">所属を表す groups と、判断に使う場面を比べる</a></p>
 <div class="tf-paths"><article><div class="tf-card-heading"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cid-terminal"/></svg> <h4>A を注文 API に渡す</h4></div>
 <p>Client scope の名前は <code>call-orders</code>。宛先を加えるために使います。</p>
 <dl><dt>mapper の宛先</dt><dd><code>orders-bff</code></dd><dt>名前を載せる？</dt><dd><code>false</code></dd><dt>A の中身</dt><dd><code>"aud": "orders-bff"</code><br><code>scope</code> に <code>call-orders</code> は載りません。</dd></dl></article>
