@@ -144,11 +144,121 @@ details{border-block-end:1px solid var(--rule);padding:15px 0}summary{cursor:poi
   #panel-terraform .hcl-comment { color:#535f70; }
 }
 </style>
+<style>
+.mast nav a{white-space:nowrap}
+.te-pair,.te-track{display:grid;gap:clamp(12px,1.6vw,22px);grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0}
+.te-cell,.te-film{min-width:0;border:2px solid #1c2842;border-radius:8px 12px 7px 10px;background:#fffcf2;box-shadow:3px 3px #d8d4c7}
+.te-cell{padding:clamp(12px,1.7vw,22px)}
+.te-cell h4{margin:12px 0 6px}
+.te-cell p,.te-track p,.te-scenes p{margin:6px 0;font-size:.94rem;line-height:1.72}
+:is(#protocol,.te-cell) pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(12px,1.12vw,15px);padding:14px;margin:10px 0}
+.te-cell pre b{color:#ffdeb0}
+.te-voice{display:flex;align-items:center;gap:15px;min-height:68px}
+.te-voice svg{flex:none;width:clamp(55px,6.3vw,80px)}
+.te-voice b{position:relative;border:2px solid #1c2842;background:white;box-shadow:2px 2px #ded9ca;border-radius:18px 16px 18px 13px;padding:.55em .84em;font-size:clamp(15px,1.4vw,18px);line-height:1.55}
+.te-voice b:before{content:"";position:absolute;top:calc(50% - 6px);left:-7px;width:10px;height:10px;transform:rotate(45deg);background:white;border:solid #1c2842;border-width:0 0 2px 2px}
+.te-terms{margin:8px 0;font-size:.92rem}
+.te-terms>div{display:grid;grid-template-columns:minmax(6em,21%) 1fr;gap:14px;border-top:1px dashed #c7c2b4;padding:11px 0;line-height:1.7}
+.te-terms dt{font-weight:720}
+.te-terms dd{margin:0;min-width:0}
+.te-track{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.te-track article{position:relative;border-top:2px solid #536486;padding:15px 16px 0 0}
+.te-track article:before{content:"";position:absolute;top:-8px;left:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:#ffd3a2}
+.te-track article:last-child:before{background:#a4b6ff}
+.te-track h4{font-size:1rem;margin:0 0 8px}
+.te-track article>code{font-size:clamp(11px,1.03vw,14px);overflow-wrap:anywhere;color:#713d1b;font-weight:650}
+.te-form>code{display:block;font-size:clamp(12px,1.1vw,15px);padding:.4em .7em;border-block:1px dashed #cdc9b6;background:#fffdf8;overflow-wrap:anywhere;line-height:1.62}
+.te-form>code+code{border-top:0}
+.te-form h4{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.te-form small{color:var(--muted);font-size:.76rem}
+.te-form strong{color:#2341ac}
+.te-form .te-orange{color:#a3370f}
+.te-film{margin:20px 0;overflow:hidden}
+.te-controls:not([hidden]),.te-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.te-controls{padding:12px 15px;border-bottom:1px solid #bbb5a7;justify-content:space-between;background:#f3efe3}
+.te-controls button{border:1px solid #44516c;background:#fffdf7;color:var(--ink);padding:8px 14px;font-size:.89rem;font-weight:680;border-radius:7px;line-height:1.55}
+.te-controls button[aria-pressed=true]{color:white;background:#1c2842;border-color:#1c2842}
+.te-controls button:hover{box-shadow:0 0 0 2px #939db7}
+.te-controls .te-play{border-radius:3em;color:var(--cobalt);min-width:9em}
+.te-board,.te-verdicts{background:radial-gradient(#b3a78266 .8px,transparent .9px) 0 0/7px 7px}
+.te-board:not([hidden]){display:grid;place-items:center;padding:12px;min-width:0}
+.te-map{display:block;width:100%;max-height:425px}
+.te-labels{fill:#1c2842;font:bold 17px var(--sans)}
+.te-small{font-size:14px}
+#placement:not([data-mode="gateway"]) .te-gw,#placement:is([data-mode="sdk"],[data-mode="gateway"]) .te-side{display:none}
+.te-scenes{padding:clamp(14px,1.65vw,22px);background:#fffdf8}
+.te-scenes h3{font-size:clamp(18px,1.7vw,24px);margin:13px 0 5px}
+.te-scenes .source-links{margin:.8em 0 0;font-size:.83rem}
+.te-scenes ol{margin:.6em 0;padding:0;list-style:none;counter-reset:leg}
+.te-scenes li{counter-increment:leg;position:relative;line-height:1.65;font-size:.93rem;padding:6px 6px 6px 38px;border-radius:5px}
+.te-scenes li:before{content:counter(leg);position:absolute;left:6px;top:7px;width:21px;height:21px;border-radius:4px;text-align:center;color:white;background:#24324c;font:700 13px/21px var(--mono)}
+.te-now{background:#ffedbd}
+.te-foot{padding:12px clamp(12px,2vw,24px);background:#f4f0e6;border-top:1px solid #c9c3b4;font-size:.9rem}
+.te-verdicts{padding:clamp(12px,2vw,24px)}
+.te-result h4{margin:0 0 14px}
+.te-result ol{display:grid;gap:28px;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.te-result li{position:relative;background:#fffefb;border:1.5px solid #40516d;border-radius:8px;padding:14px;line-height:1.65;animation:te-arrive .32s ease-out both}
+.te-result li+li:before{content:"→";position:absolute;top:calc(50% - 12px);left:-28px;width:26px;text-align:center;font:bold 21px/24px var(--sans);color:#475571}
+.te-result li:nth-child(2){animation-delay:.26s}
+.te-result li:nth-child(3){animation-delay:.52s}
+.te-result svg{display:block;width:66px;margin:0 auto 4px}
+.te-result b,.te-result span{display:block}
+.te-result b{text-align:center;color:#185942}
+.te-result span{margin-top:7px;font-size:.92rem}
+.te-result .te-refuse{background:#ffede2;border-color:#a44121}
+.te-refuse b{color:#9e3614}
+.te-result .te-skip{background:#efeee9;border-style:dashed}
+.te-skip b{color:var(--muted)}
+.te-result .te-skip:before{content:"×"}
+@keyframes te-arrive{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:901px){
+  .te-stage:has(.te-board:not([hidden])){display:grid;grid-template-columns:1fr 1fr}
+  .te-board{border-right:1px solid #c9c3b4}
+  .te-scenes article{min-height:390px}
+}
+@media(max-width:990px){
+  .te-track{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
+  .te-controls button{font-size:.84rem;padding:8px 10px}
+}
+@media(max-width:900px){
+  .te-board{border-bottom:1px solid #c9c3b4}
+  .te-map{max-width:490px}
+  .te-cell .te-terms>div{grid-template-columns:1fr;gap:2px}
+}
+@media(max-width:760px){
+  .te-pair,.te-result ol{grid-template-columns:minmax(0,1fr)}
+  .te-result li+li:before{content:"↓";left:calc(50% - 13px);top:-27px}
+  .te-result svg{width:51px;float:left;margin:0 10px 4px 0}
+  .te-result b{text-align:left}
+  .te-terms>div{grid-template-columns:1fr;gap:3px}
+  .te-controls{padding:11px}
+  .te-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .te-options button{padding:7px 4px;min-height:42px;height:100%}
+  .te-board:not([hidden]){padding:5px}
+  .te-map{min-width:0}
+}
+@media(max-width:540px){
+  .te-track{display:block;margin-left:8px}
+  .te-track article{border-top:none;border-left:2px solid #536486;padding:0 0 14px 18px}
+  .te-track article:before{left:-8px;top:5px}
+  .te-track h4{margin:0}
+  .te-track article>code{font-size:.82rem}
+  html{scroll-padding-top:74px}
+  .mast .frame{gap:10px;height:64px}
+  .mast .frame nav{display:grid;grid-template-columns:repeat(5,auto);gap:0 clamp(7px,3vw,16px);text-align:center}
+  .mast .frame nav a{display:block;line-height:28px}
+}
+@media(max-width:370px){
+  .mast .frame .wordmark{font-size:0;gap:0}
+  .mast .frame nav{gap:0 10px}
+}
+@media(prefers-reduced-motion:reduce){.te-result li{animation:none}}
+</style>
 </head>
 <body id="top">
 <a href="#story" class="skip">本文へ移動</a>
 <header class="mast"><div class="frame"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true">⇄</span>RFC 8693</a>
-<nav aria-label="章を選ぶ"><a href="#story">漫画</a><a href="#sim">交換</a><a href="#tokens">JWT</a><a href="#authz">認可</a><a href="#setup">設定</a><a href="#cases">実例</a><a href="#expiry" class="optional">期限と失効</a></nav></div></header>
+<nav aria-label="章を選ぶ"><a href="#story">漫画</a><a href="#history">背景</a><a href="#sim">交換</a><a href="#protocol">RFC</a><a href="#tokens">JWT</a><a href="#authz">認可</a><a href="#architecture">設計</a><a href="#setup">設定</a><a href="#cases">実例</a><a href="#expiry" class="optional">期限と失効</a></nav></div></header>
 <main class="frame">
 <div class="hero"><div><div class="eyebrow">OAuth 2.0 / RFC 8693</div>
 <h1>Token <br>Exchange</h1>
@@ -272,6 +382,57 @@ details{border-block-end:1px solid var(--rule);padding:15px 0}summary{cursor:poi
   </script>
 </div>
 </div>
+<section id="history" aria-labelledby="history-title">
+<h3 id="history-title">在庫を読むとき、誰の権限を使う？</h3>
+<p>夜中に全倉庫の在庫を数えるバッチと、昼間に Alice が開く注文画面。どちらも同じ在庫 API を呼び、アクセスの許可を示す <strong>access token</strong> を提示します。違いは、そのトークンが誰のために発行されたかです。</p>
+<div class="te-pair">
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><b>棚卸し係だね。今夜も全倉庫を集計する？</b></div>
+    <h4>バッチ自身の権限で読む</h4>
+    <p>バッチは自分の資格情報を認可サーバー（ここでは Keycloak）に提示し、<code>client_credentials</code> で在庫用の access token を取得します。棚卸しの権限はバッチにあります。Alice がログアウトしても仕事は続きます。</p>
+  </article>
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><b>注文 API なのは分かったよ。誰の分を調べるの？</b></div>
+    <h4>注文ごとに利用者の担当倉庫を調べる</h4>
+    <p>注文 API から来たと分かっても、誰が注文したかは分かりません。そこで注文 API が Alice の A を使って B を取得します。在庫 API は B の発行者と利用者 ID を手がかりに、Alice の担当倉庫を調べます。</p>
+  </article>
+</div>
+<details>
+  <summary>最初から両方に通じる A を発行したら？　ほかの渡し方と比べる</summary>
+  <dl class="te-terms">
+    <div><dt>A をそのまま渡す</dt><dd>両方の API を宛先にして必要な権限を持たせれば、交換の一往復を省けます。代わりに CLI も在庫 API 宛ての A を持ちます。CLI から在庫 API を直接呼べる経路があるなら、注文 API を通す前提を保てるか確認します。</dd></div>
+    <div><dt>利用者名をヘッダーで渡す</dt><dd>在庫 API で呼び出し元を認証し、信頼した注文 API が検証済みの A から書き直す <code>X-User</code> だけを受け入れる方法です。外から来た同名の値が残ると、呼び出し側が利用者を名乗れてしまいます。</dd></div>
+    <div><dt>注文 API が JWT に署名する</dt><dd>在庫 API が注文 API を発行者として信頼するなら、独自に発行できます。発行するサービスが増えるたびに、鍵の更新や、誰がどの利用者にどの権限を発行できるかの管理も増えます。</dd></div>
+  </dl>
+  <p class="source-links"><a href="https://www.rfc-editor.org/rfc/rfc6749.html#section-4.4">Client Credentials Grant</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.3">宛先と権限の制限</a></p>
+</details>
+<h3>交換専用の URL を作らなかったのはなぜ？</h3>
+<p>受け取ったトークンを検証して新しいトークンを発行するサービスを <strong>STS（Security Token Service）</strong> と呼びます。SOAP と XML を使う Web サービスには、すでに WS-Trust がありました。OAuth を使うアプリにも、受け取ったトークンを示して、別の宛先や形式を指定できる共通の手順が必要でした。</p>
+<div class="te-track">
+  <article>
+    <h4><a href="https://datatracker.ietf.org/doc/html/draft-jones-oauth-token-exchange-00#section-2">2013.11　M. Jones 案</a></h4>
+    <code>security_token_request=<strong>JWT</strong></code>
+    <p>「誰として」「誰のために」といった交換の依頼を一つの JWT にまとめ、フォームに入れる案です。</p>
+  </article>
+  <article>
+    <h4><a href="https://datatracker.ietf.org/doc/html/draft-campbell-oauth-sts-00#section-2">2014.08　B. Campbell 案</a></h4>
+    <code>aud=… &amp; on_behalf_of=…</code>
+    <p>宛先や元のトークンをフォームの各欄に直接書く案です。当時の <code>aud</code> 欄は宛先の URI を求めていました。</p>
+  </article>
+  <article>
+    <h4><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-token-exchange-03">2015.12　共同草案</a></h4>
+    <code>subject_token=…</code>
+    <p>両案の著者がまとめた草案です。フォームで依頼し、OAuth の JSON 応答で受け取ります。交換元を示す欄も今と同じ名前です。</p>
+  </article>
+  <article>
+    <h4><a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.3">2020.01　RFC 8693</a></h4>
+    <code>audience=inventory-api</code>
+    <p>論理名は <code>audience</code>、URI は <code>resource</code> で指定できます。RFC の例では API 自身が次の API 用のトークンを求めます。</p>
+  </article>
+</div>
+<p><a href="https://www.ietf.org/proceedings/93/slides/slides-93-oauth-0.pdf#page=8">IETF 93 の比較資料（8ページ）</a>には、新しい URL を設ける案も出てきます。両案が使っていた OAuth の token endpoint には、依頼の種類を <code>grant_type</code> で増やせる仕組みがあり、クライアント認証や応答形式も再利用できます。この教材でも、<strong>ログイン後に CLI が A を取るときと、注文 API が B を取るときで、送信先の URL は同じ</strong>です。</p>
+<p class="source-links">当時の<a href="https://www.ietf.org/proceedings/93/slides/slides-93-oauth-0.pdf#page=3">利用例（3ページ）</a>にはリバースプロキシや Gateway も登場します。<a href="#architecture">交換をどこに置くか、4 通りの図で比べる ↓</a></p>
+</section>
 <div id="intro" class="login-result">
 <h3 id="client-id">Keycloak はどうやって注文用 CLI を見分ける？</h3>
 <p>Alice は注文用 CLI で商品の在庫を調べようとしています。CLI には二つの仕事があります。まず、ログインしたのが誰かを確かめること。次に、その人のために注文 API に問い合わせることです。</p>
@@ -789,8 +950,8 @@ Pragma: no-cache
 <section id="sim" class="chapter" aria-labelledby="tx-sim-title">
   <div class="chapter-kicker">Alice / orders-bff / inventory-api</div>
   <h2 id="tx-sim-title">注文 API はどうやって B を受け取る？</h2>
-  <p><span class="origin-tag origin-spec">RFC 8693 の仕様</span> 交換の依頼元は、元のトークンを <code>subject_token</code> として送ります。この HTTP 例では注文 API が自分の client secret で Keycloak に認証し、Alice の A を提示します。<a href="#kc-pod-credentials" data-pod-credentials>Pod で固定 secret を使わずに依頼する設定</a><a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.1">RFC 8693 の交換要求</a></p>
-  <p><span class="origin-tag origin-config">今回の設定</span> 注文 API に、在庫 API 宛ての B を要求できるよう設定してあります。Keycloak はトークンを交換する <strong>STS（Security Token Service）</strong> の役割を担います。B を発行しても元の A は自動では失効しません。</p>
+  <p><span class="origin-tag origin-spec">RFC 8693 の仕様</span> 交換の依頼元は、元のトークンを <code>subject_token</code> として送ります。この HTTP 例では、注文 API が自分の client secret で Keycloak に身元を示し、Alice の A を提示します。<a href="#kc-pod-credentials" data-pod-credentials>Pod で固定 secret を使わずに依頼する設定</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.1">RFC 8693 の交換要求</a></p>
+  <p><span class="origin-tag origin-config">今回の設定</span> 注文 API に、在庫 API 宛ての B を要求できるよう設定してあります。ここで <a href="#history">STS</a> の役割を担うのが Keycloak です。B を発行しても元の A は自動では失効しません。<a href="#protocol">交換の各欄を読む ↓</a></p>
   <div class="txlab">
     <div class="txlab-head">
       <span class="txlab-route-label">通信経路</span>
@@ -867,6 +1028,81 @@ Pragma: no-cache
     <noscript><p>この図を動かすには JavaScript を有効にしてください。交換を使う場合、注文 API は A を Keycloak に提示し、受け取った B で在庫 API を呼びます。A をそのまま送ると、在庫 API は宛先の不一致で要求を拒否します。</p></noscript>
   </div>
   <p class="txlab-source">通信はこのページ内の例示です。根拠は <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.1">RFC 8693 の交換要求</a>と <a href="https://www.keycloak.org/securing-apps/token-exchange">Keycloak の標準トークン交換</a>を参照してください。</p>
+<section id="protocol" aria-labelledby="protocol-title">
+<h3 id="protocol-title">同じ POST で、注文 API と Alice をどう見分ける？</h3>
+<p>CLI が認可コードを送ったときは <code>grant_type=authorization_code</code> でした。今度はA を受け取った注文 API（リソースサーバー）が OAuth のクライアントになり、認可サーバーの Keycloak に交換を頼みます。<a href="#kc-wire-request">送信時の HTTP リクエスト</a>を、ここでは URL デコードして欄ごとに並べます。</p>
+<div class="te-pair">
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><b>僕は注文 API。Alice の分を頼みに来たよ。</b></div>
+    <div class="te-form">
+      <pre><code>POST /realms/workshop/protocol/openid-connect/token HTTP/1.1
+Host: id.example.com
+Content-Type: application/x-www-form-urlencoded</code></pre>
+      <h4>ヘッダーで注文 API が名乗る</h4>
+      <code>Authorization: Basic …</code>
+      <p>注文 API の client ID と secret を使います。<a href="#kc-pod-credentials" data-pod-credentials>Pod の身元を使う例</a>では、Basic を外してフォームの <code>client_assertion</code> などで認証します。</p>
+      <h4>フォームで交換元を示す <small>必須の 3 欄</small></h4>
+      <code>grant_type=<wbr>urn:ietf:params:oauth:grant-type:<strong>token-exchange</strong></code>
+      <code>subject_token=<strong class="te-orange">ALICE_ACCESS_TOKEN</strong></code>
+      <code>subject_token_type=<wbr>urn:ietf:params:oauth:token-type:<strong>access_token</strong></code>
+      <p>上から順に、依頼の種類、Alice を表す A そのもの、A の種類です。JWT 形式でも、この例では access token として渡します。</p>
+      <h4>欲しい B の条件を伝える <small>RFC では任意</small></h4>
+      <code>audience=<strong>inventory-api</strong></code>
+      <code>scope=<strong>inventory.read</strong></code>
+      <code>requested_token_type=<wbr>urn:ietf:params:oauth:token-type:<strong>access_token</strong></code>
+      <p>宛先の論理名、必要な権限、欲しい種類です。複数の scope は空白で区切ります。種類の指定を省くと、発行側が決めます。</p>
+    </div>
+  </article>
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><b>依頼元と A を確認したよ。在庫を読む B をどうぞ。</b></div>
+    <h4>Keycloak から注文 API への応答例</h4>
+    <pre><code>{
+  "access_token": "<b>INVENTORY_ACCESS_TOKEN</b>",
+  "issued_token_type":
+    "urn:ietf:params:oauth:token-type:access_token",
+  "token_type": "Bearer",
+  "expires_in": 180,
+  "scope": "inventory.read"
+}</code></pre>
+    <dl class="te-terms">
+      <div><dt>どれを使う？</dt><dd><code>access_token</code> が B の入る欄。交換でほかの種類を発行してもこの欄に入るので、<code>issued_token_type</code> で発行結果の種類を確かめます。</dd></div>
+      <div><dt>どう渡す？</dt><dd><code>token_type</code> は使い方。ここでは在庫 API への GET に <code>Authorization: Bearer INVENTORY_ACCESS_TOKEN</code> を付けます。成功応答にはここまでの 3 欄が必須です。</dd></div>
+      <div><dt>いつまで？</dt><dd><code>expires_in</code> は推奨項目。ここでは応答から 180 秒間です。<code>refresh_token</code> の発行は任意です。</dd></div>
+      <div><dt>何ができる？</dt><dd>要求と異なる権限を発行したら、応答の <code>scope</code> は必須です。同じなら省略できます。どの倉庫を読めるかは在庫 API が判定します。</dd></div>
+    </dl>
+  </article>
+</div>
+<details>
+  <summary>残りの 3 欄　<code>resource</code>、<code>actor_token</code>、<code>actor_token_type</code> はいつ使う？</summary>
+  <p><span class="origin-tag origin-spec">RFC 8693</span>宛先を URL で伝えるなら、任意の <code>resource=https://inventory.example.com/</code> を使えます。絶対 URI で、<code>#</code> から始まるフラグメントは付けません。<code>resource</code> と <code>audience</code> は併用も繰り返しもできます。宛先を二つ、scope を二つ指定すると、両方の宛先に両方の権限を求めることになります。</p>
+  <p>代理で行動する人やサービスをトークンで示すときは <code>actor_token</code> を添えます。このときだけ <code>actor_token_type</code> が必須で、添えない場合は型の欄も送れません。認可サーバーは提示された各トークンを種類に応じて検証します。</p>
+  <p><span class="origin-tag origin-product">Keycloak 26.8.2</span>この教材の標準交換では <code>audience</code> を使い、上の 3 欄は送りません。RFC の任意項目をどこまで使えるかは、<a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc">発行側の対応範囲</a>を確認してください。</p>
+</details>
+<p class="source-links"><a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.1">§2.1 交換要求</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.2.1">§2.2.1 成功応答</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-3">§3 種類を表す URI</a></p>
+<h3 id="delegation">在庫 API は、誰が Alice の代理か分かる？</h3>
+<p>配送係が Alice の代わりに在庫を調べます。次の 2 枚は、RFC の考え方を示す架空の JWT の抜粋です。どちらも <code>sub</code> は Alice です。</p>
+<div class="te-pair">
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><b>私から見ると Alice が来たのと同じだね。</b></div>
+    <h4>Impersonation　Alice として扱う</h4>
+    <pre><code>{ "sub": "alice-42", "aud": "inventory-api" }</code></pre>
+    <p>許された範囲内で、在庫 API は相手を Alice として扱います。この抜粋から代理人は分かりません。</p>
+  </article>
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><b>Alice の分を、配送係が調べに来たんだね。</b></div>
+    <h4>Delegation　代理人を区別する</h4>
+    <pre><code>{ "sub": "alice-42", "aud": "inventory-api",
+  <b>"act": { "sub": "shipping" }</b> }</code></pre>
+    <p>発行者が <code>act</code> に現在の代理人を記しました。在庫 API は、Alice と配送係の組み合わせを認可に使えます。</p>
+  </article>
+</div>
+<p><a href="#sim" data-exchange-step="receive">この教材の B</a> にある <code>azp=orders-bff</code> は発行を依頼したクライアントです。クライアント認証に成功しても <code>act</code> が自動で付くわけではありません。</p>
+<details><summary>代理が続いたら？　<code>act</code> と <code>may_act</code> の読み分け</summary>
+<pre><code>{ "sub": "alice-42",
+  "act": { "sub": "shipping", "act": { "sub": "orders-bff" } } }</code></pre>
+<p>外側の <code>act</code> が今の代理人、内側は過去の代理人です。認可の判断に使えるのは最上位の情報と今の代理人まで。過去の注文 API の権限を配送係に足すことはできません。別の claim である <code>may_act</code> は、誰が代理を許されているかを示し、交換時の判断材料になります。</p></details>
+<p class="source-links"><a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-1.1">§1.1 二つの意味</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1">§4.1 act</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-4.4">§4.4 may_act</a></p>
+</section>
 </section>
 <style>
 #sim .txlab{--navy:#161f38;--indigo:#354cec;--paper:#fffdf7;--stroke:#b8bdc5;--mint:#8be3b0;--orange:#d65324;--blue:#3046d4;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ink-muted:#525b69;color:var(--navy);background:var(--paper);border:1px solid var(--navy);border-radius:15px;overflow:hidden;box-shadow:0 5px 0 -3px #c7c8bf;margin:1.4rem 0 .7rem;text-align:left}
@@ -2194,6 +2430,386 @@ spec:
 })();
 </script></section>
 
+<section class="chapter" id="architecture" aria-labelledby="architecture-title">
+<div class="chapter-kicker">Application / Sidecar / Gateway</div>
+<h2 id="architecture-title">トークンの交換はどこで実行する？</h2>
+<p>今度は注文 API の開発チームが、ほかのチームにも交換の仕組みを提供します。共通の SDK を配る方法も、通信を Gateway に集める方法もあります。<strong>複数のチームが同じ SDK を使っても、交換処理は各チームの Pod で動かせます。</strong></p>
+<p>Alice がブラウザーでログインすると、注文用 CLI は認可コードと PKCE を使って Keycloak から A を取得します。A が注文 API に届いたところから、4 通りの動きを比べてみましょう。</p>
+<div id="placement" class="te-film" data-mode="sdk">
+  <div class="te-controls" hidden>
+    <div class="te-options" role="group" aria-label="交換を実行する場所">
+      <button type="button" data-mode="sdk" aria-pressed="true">アプリ・SDK</button>
+      <button type="button" data-mode="local" aria-pressed="false">サイドカーを呼ぶ</button>
+      <button type="button" data-mode="proxy" aria-pressed="false">サイドカーに通す</button>
+      <button type="button" data-mode="gateway" aria-pressed="false">共有 Gateway</button>
+    </div>
+    <button type="button" class="te-play">▶ 通信を再生</button>
+  </div>
+  <div class="te-stage">
+    <div class="te-board" hidden>
+      <svg viewBox="0 0 460 322" aria-hidden="true" class="te-map">
+        <defs>
+          <marker id="te-tip" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+            <path d="M1 1 9 5 1 9" fill="none" stroke="#364463" stroke-width="2"/>
+          </marker>
+          <g id="te-helper" stroke="#1c2842" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 37 5 32 2 35m48 1 7-8 4 2M24 48l-3 6h-6m23-6 3 6h6" fill="none"/>
+            <rect x="10" y="10" width="42" height="39" fill="#87d4de" rx="10"/>
+            <path d="M31 10V5" fill="none"/><circle cx="31" cy="4" r="3" fill="#fbcc80"/>
+            <rect x="15" y="17" width="32" height="18" rx="6" fill="#fffcf3"/>
+            <path d="M24 24v3m14-3v3m-11 1q4 6 8 0M21 42h9m8 0h2" fill="none"/>
+          </g>
+          <g id="te-gate" stroke="#1c2842" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 53V15h46v38H43V32H19v21z" fill="#f6a5a5"/>
+            <path d="M3 16 31 3l28 13Z" fill="#e37869"/>
+            <path d="M22 21v2m18-2v2m-13 1q4 6 8 0M4 54h19m16 0h19M25 42h12m-5-5 5 5-5 5" fill="none"/>
+          </g>
+        </defs>
+        <g class="te-zones" fill="#fff6de" stroke="#a08344" stroke-width="1.4" stroke-dasharray="5 4">
+          <rect class="te-pod" x="6" y="133" width="116" height="132" rx="13"/>
+          <rect class="te-gw" x="162" y="133" width="136" height="132" rx="13" fill="#ffeae4" stroke="#af645a"/>
+        </g>
+        <g class="te-labels" text-anchor="middle">
+          <text x="64" y="154" class="te-small">注文 Pod</text>
+          <text x="230" y="154" class="te-gw te-small">別の Pod</text>
+          <use href="#cc-order" x="33" y="164"/><text x="64" y="248">注文 API</text>
+          <use href="#cc-keycloak" x="199" y="6"/><text x="230" y="86">Keycloak</text>
+          <use href="#cc-warehouse-yes" x="365" y="164"/><text x="396" y="248">在庫 API</text>
+          <g class="te-side"><use href="#te-helper" x="199" y="164"/><text x="230" y="248">サイドカー</text></g>
+          <g class="te-gw"><use href="#te-gate" x="199" y="164"/><text x="230" y="248">Gateway</text></g>
+        </g>
+        <g class="te-wires" fill="none" stroke="#364463" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#te-tip)"></g>
+        <g class="te-parcels"></g>
+      </svg>
+    </div>
+    <div class="te-scenes" aria-live="polite" aria-atomic="true">
+      <article data-scene="sdk">
+        <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><b>在庫が必要になった。ここで SDK を呼ぼう。</b></div>
+        <h3>注文 API 自身が B を受け取る</h3>
+        <ol>
+          <li data-trip="order-sts">注文 API が <code>orders-bff</code> として認証し、A を <code>subject_token</code> に入れます。</li>
+          <li data-trip="sts-order">Keycloak が在庫 API 宛ての B を注文 API に返します。</li>
+          <li data-trip="order-stock">注文 API が B を付けて西倉庫の在庫を読みます。</li>
+        </ol>
+        <p>業務処理のどこで交換するかをコードで選べます。使う言語が増えると、SDK の更新やエラー処理を各チームに届ける必要があります。</p>
+        <p class="source-links">実装例　<a href="https://docs.spring.io/spring-security/reference/7.0/api/java/org/springframework/security/oauth2/client/TokenExchangeOAuth2AuthorizedClientProvider.html">Spring Security のクライアント</a> · <a href="https://quarkus.io/guides/security-openid-connect-client-reference">Quarkus の HTTP クライアントフィルター</a></p>
+      </article>
+      <article data-scene="local">
+        <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-helper"/></svg><b>交換は任せて。受け取った B を君に返すね。</b></div>
+        <h3>同じ Pod の交換用 API を呼ぶ</h3>
+        <ol>
+          <li data-trip="order-side">注文 API が同じ Pod のサイドカーに A と宛先を渡します。</li>
+          <li data-trip="side-sts">サイドカーが <code>orders-bff</code> として A を提示します。</li>
+          <li data-trip="sts-side">Keycloak がサイドカーに B を返します。</li>
+          <li data-trip="side-order">サイドカーが注文 API に B を渡します。</li>
+          <li data-trip="order-bypass">注文 API が B で在庫 API を呼びます。</li>
+        </ol>
+        <p>言語が違っても同じ HTTP API を呼べます。注文 API は B を扱うので、ログに残さず、渡す宛先を固定します。</p>
+        <p class="source-links">実装例　<a href="https://docs.nais.io/auth/explanations/index.html">Nais Texas のサイドカー</a> · <a href="https://docs.nais.io/auth/tokenx/how-to/secure/">TokenX で受け手が指定する呼び出し元</a></p>
+      </article>
+      <article data-scene="proxy">
+        <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-helper"/></svg><b>在庫宛ての通信だね。ここから先は B に替えるよ。</b></div>
+        <h3>同じ Pod で外向きの通信を仲介する</h3>
+        <ol>
+          <li data-trip="order-side">注文 API が A を添えた在庫照会を送り、サイドカーが受け取ります。</li>
+          <li data-trip="side-sts">宛先を確認し、サイドカーが <code>orders-bff</code> として A を提示します。</li>
+          <li data-trip="sts-side">Keycloak がサイドカーに B を返します。</li>
+          <li data-trip="side-stock">サイドカーが A を B に置き換えて転送します。</li>
+        </ol>
+        <p>注文 API は交換用のコードを書かずに済みます。プロキシが HTTP ヘッダーを読める位置で TLS を扱い、仲介を通らずに A が外へ出る経路を塞ぎます。</p>
+        <p class="source-links">実装例　<a href="https://github.com/kagenti/kagenti-extensions/blob/e1d29cb5af0cca59f3c896c4e579a8085689e85b/AuthBridge/README.md">Kagenti AuthBridge の送信時の交換</a></p>
+      </article>
+      <article data-scene="gateway">
+        <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>同じ在庫宛てでも、どのサービスから来たのかな？</b></div>
+        <h3>複数の Pod が通る Gateway で交換する</h3>
+        <ol>
+          <li data-trip="order-side">Gateway が送信元を認証し、注文 API から A を受け取ります。</li>
+          <li data-trip="side-sts">注文用に登録した <code>orders-bff</code> の資格情報で Gateway が A を提示します。</li>
+          <li data-trip="sts-side">Keycloak が Gateway に B を返します。</li>
+          <li data-trip="side-stock">Gateway が B に差し替えて在庫 API へ送ります。</li>
+        </ol>
+        <p>交換処理の更新を一か所に集められます。そのぶん、障害や資格情報の漏えいが複数チームに及びます。どの送信元がどのクライアントを使えるかを区切ります。</p>
+        <p class="source-links">実装例　<a href="https://agentgateway.dev/docs/kubernetes/latest/documentation/security/backend-authn/token-exchange/standard/">agentgateway のバックエンド認証</a></p>
+      </article>
+    </div>
+  </div>
+  <div class="te-foot">図の 4 通りとも、B は <code>sub=alice-42</code>、<code>aud=inventory-api</code>、<code>scope=inventory.read</code>。配置を比較するための例で、各製品の設定は異なります。</div>
+</div>
+<script>
+(() => {
+  const film = document.getElementById('placement');
+  const buttons = [...film.querySelectorAll('[data-mode]')];
+  const scenes = [...film.querySelectorAll('[data-scene]')];
+  const play = film.querySelector('.te-play');
+  const wires = film.querySelector('.te-wires');
+  const parcels = film.querySelector('.te-parcels');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const trips = {
+    'order-sts':    ['a', 'M55 131 Q70 37 192 35'],
+    'sts-order':    ['b', 'M194 63 Q150 92 103 168'],
+    'order-stock':  ['b', 'M100 194 H360'],
+    'order-side':   ['a', 'M100 184 H194'],
+    'side-order':   ['b', 'M194 210 H100'],
+    'side-sts':     ['a', 'M199 166 Q136 104 195 58'],
+    'sts-side':     ['b', 'M265 58 Q324 104 261 166'],
+    'order-bypass': ['b', 'M64 269 C64 313 396 313 396 269'],
+    'side-stock':   ['b', 'M266 194 H360']
+  };
+  let frame, start, elapsed = 0, legs = [];
+  const duration = 1100;
+  function move(leg, progress) {
+    const point = leg.path.getPointAtLength(leg.length * progress);
+    leg.chip.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    elapsed = 0;
+    play.textContent = '▶ 通信を再生';
+    for (const leg of legs) {
+      leg.row.classList.remove('te-now');
+      leg.path.style.opacity = leg.chip.style.opacity = 1;
+      move(leg, .5);
+    }
+  }
+  function tick(now) {
+    elapsed = Math.max(0, now - start);
+    const current = Math.floor(elapsed / duration);
+    if (current >= legs.length) return stop();
+    legs.forEach((leg, i) => {
+      leg.row.classList.toggle('te-now', i === current);
+      leg.path.style.opacity = leg.chip.style.opacity = i > current ? .18 : 1;
+      const t = elapsed / duration - current;
+      move(leg, i === current ? .5 - .46 * Math.cos(Math.PI * t) : .5);
+    });
+    frame = requestAnimationFrame(tick);
+  }
+  function run() {
+    start = performance.now() - elapsed;
+    play.textContent = 'Ⅱ 一時停止';
+    frame = requestAnimationFrame(tick);
+  }
+  function show(mode) {
+    stop();
+    film.dataset.mode = mode;
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    scenes.forEach(scene => scene.hidden = scene.dataset.scene !== mode);
+    film.querySelector('.te-pod').setAttribute('width', ['proxy','local'].includes(mode) ? 286 : 116);
+    wires.replaceChildren();
+    parcels.replaceChildren();
+    legs = [...film.querySelectorAll('article:not([hidden]) li')].map(row => {
+      const [token, route] = trips[row.dataset.trip];
+      const path = document.createElementNS(wires.namespaceURI, 'path');
+      path.setAttribute('d', route);
+      wires.append(path);
+      const chip = document.createElementNS(wires.namespaceURI, 'use');
+      chip.setAttribute('href', '#cc-token-' + token);
+      parcels.append(chip);
+      return {row, path, chip, length:path.getTotalLength()};
+    });
+    stop();
+    play.hidden = reduced.matches;
+  }
+  film.querySelector('.te-board').hidden = false;
+  film.querySelector('.te-controls').hidden = false;
+  show('sdk');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    show(b.dataset.mode);
+    if (!reduced.matches) run();
+  }));
+  play.addEventListener('click', () => {
+    if (!frame) return run();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    play.textContent = '▶ 続きから';
+  });
+  reduced.addEventListener('change', () => show(film.dataset.mode));
+  new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) stop();
+  }).observe(film);
+})();
+</script>
+<h3 id="gateway-policy">同じ在庫 API 宛てなら、誰にでも同じ B を渡せる？</h3>
+<p><span class="origin-tag origin-config">設計例</span>注文チームは在庫を読み、入荷チームは在庫を更新します。Gateway が宛先だけを見て両方に <code>inventory.write</code> を求めると、読むだけの注文にも更新権限を要求してしまいます。</p>
+<div class="te-film" id="policy-demo">
+  <div class="te-controls" hidden>
+    <div role="group" aria-label="Gateway を通る要求を選ぶ" class="te-options">
+      <button type="button" aria-pressed="true">西倉庫を読む</button>
+      <button type="button" aria-pressed="false">在庫を更新する</button>
+      <button type="button" aria-pressed="false">共通 client で読む</button>
+      <button type="button" aria-pressed="false">東倉庫を読む</button>
+    </div>
+  </div>
+  <div class="te-verdicts" aria-live="polite" aria-atomic="true">
+    <article class="te-result">
+      <h4>注文 API から Alice の西倉庫照会が届いた</h4>
+      <ol>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>Gateway　読み取りを要求</b><span>注文 API から在庫への GET。注文用 client で <code>inventory.read</code> を頼みます。</span></li>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><b>Keycloak　B を発行</b><span>A の宛先は <code>orders-bff</code>。認証した client と一致し、設定も読み取りを許可しています。</span></li>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><b>在庫 API　12 個だよ！</b><span>B を検証し、Alice の担当者表に <code>west</code> があることを確認しました。</span></li>
+      </ol>
+    </article>
+    <article class="te-result">
+      <h4>注文 API が同じ商品の在庫を更新しようとした</h4>
+      <ol>
+        <li class="te-refuse"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>Gateway　ここで拒否</b><span>この経路は GET 専用。注文からの PATCH に、入荷用の <code>inventory.write</code> を要求する設定はありません。</span></li>
+        <li class="te-skip"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><b>Keycloak　交換要求なし</b><span>仮に Gateway が要求しても、注文用 client に更新を許す設定は与えません。</span></li>
+        <li class="te-skip"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><b>在庫 API　呼び出しなし</b><span>読み取り用の B で更新を試みても、更新権限の検査で拒否します。</span></li>
+      </ol>
+    </article>
+    <article class="te-result">
+      <h4>同じ A で、交換の依頼元だけを shared-gw に替えた</h4>
+      <ol>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>Gateway　共通 client で依頼</b><span>Gateway は自分の <code>shared-gw</code> の資格情報で認証。A は元の注文用のままです。</span></li>
+        <li class="te-refuse"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><b>Keycloak　宛先が違うよ</b><span>A は <code>portal-cli</code> が取得し、宛先は <code>orders-bff</code> だけ。<code>shared-gw</code> は含まれず、交換を拒否します。</span></li>
+        <li class="te-skip"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><b>在庫 API　呼び出しなし</b><span>B を取得できなければ転送を止めます。元の A は在庫 API 宛てではありません。</span></li>
+      </ol>
+    </article>
+    <article class="te-result">
+      <h4>注文 API が Alice のために東倉庫を照会した</h4>
+      <ol>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>Gateway　読み取りを要求</b><span>同じ宛先、同じ GET。注文用 client で <code>inventory.read</code> を求めます。</span></li>
+        <li><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-keycloak"/></svg><b>Keycloak　B を発行</b><span>担当倉庫を管理しているのは在庫 API。B は西倉庫のときと同じ権限を持ちます。</span></li>
+        <li class="te-refuse"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-no"/></svg><b>在庫 API　403 担当外</b><span>読み取り権限はあっても、Alice の担当者表に <code>east</code> はありません。</span></li>
+      </ol>
+    </article>
+  </div>
+  <div class="te-foot">この図では Gateway が送信元を認証して、要求する権限を選びます。発行の可否は Keycloak、倉庫ごとの操作は在庫 API が判断します。</div>
+</div>
+<script>
+(() => {
+  const demo = document.getElementById('policy-demo');
+  const choices = [...demo.querySelectorAll('button')];
+  const scenes = [...demo.querySelectorAll('.te-result')];
+  function select(index) {
+    choices.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    scenes.forEach((scene, i) => scene.hidden = i !== index);
+  }
+  choices.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  select(0);
+  demo.querySelector('.te-controls').hidden = false;
+})();
+</script>
+<p><span class="origin-tag origin-product">Keycloak 26.8.2</span>標準交換では、原則として依頼元の client が A の宛先に含まれる必要があります。自分に発行されたトークンを自分で交換する場合は例外です。Gateway に移すときは、誰の資格情報を使い、どこまでの利用者の A を渡してよいかも決めます。<a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc#L230-L231">入力トークンの条件</a></p>
+<details><summary>送信元・操作・利用者のどこまでを交換の条件にする？</summary>
+  <dl class="te-terms">
+    <div><dt>送信元 × 宛先</dt><dd>注文 API から在庫 API へは読み取りだけ。呼び出し元ごとに役割が一つなら、専用のクライアントに許す範囲を決められます。</dd></div>
+    <div><dt>さらに操作で分ける</dt><dd>入荷 API が読み取りも更新も行うなら、在庫照会の GET には <code>inventory.read</code>、入荷登録の PATCH には <code>inventory.write</code> を求めます。実際に選ばれたルートと転送先で判断します。</dd></div>
+    <div><dt>利用者によっても分ける</dt><dd>入荷担当者だけに更新用の B を発行したいなら、発行側で信頼できる所属やロールも確認します。倉庫ごとの最新の担当は、担当者表を持つ API で調べます。<a href="#kc-exchange-members">Keycloak で利用者を分ける例</a></dd></div>
+  </dl>
+  <p>RFC は要求の形式と検証を定めます。<code>orders.read</code> を <code>inventory.read</code> に読み替えるルールも、交換すれば必ず権限が減るという保証もありません。Keycloak では <code>audience</code> が候補を絞る一方で、<code>scope</code> は任意の client scope を追加できます。<a href="#kc-exchange-limits">宛先を変えて試す</a></p>
+</details>
+<details><summary>交換で失敗したとき、何を見て切り分ける？</summary>
+  <p><span class="origin-tag origin-spec">RFC 8693</span>交換要求の形式が不正、あるいは提示した A や代理人のトークンが無効・ポリシー上受け入れられない場合は <code>invalid_request</code>。指定先向けに発行できない場合は <code>invalid_target</code> が推奨です。製品が実際に返すエラー名は個別に確認します。<a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.2.2">§2.2.2 エラー応答</a></p>
+  <p>B を受け取った在庫 API で担当外の倉庫を拒否したら、交換自体は成功しています。どのサービスが応答したかを記録すると、確認すべき設定を絞れます。ログには A、B、クライアントの秘密情報を残しません。</p>
+</details>
+<h3 id="workload">注文 Pod が使う secret が漏れたら、どこまで影響する？</h3>
+<p>この例で漏れたのが <code>orders-bff</code> の client secret なら、第三者が注文 API として認証できてしまいます。Alice の B を得るには、さらに条件に合う A が必要です。影響範囲を見積もるには、同じ client に許した宛先・scope と、<code>client_credentials</code> など他の発行方法で取れる権限も調べます。</p>
+<div class="te-pair">
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><b>Alice の A と、僕が注文 Pod だと示す証明。両方送るよ。</b></div>
+    <h4>注文 Pod 自身が認証する場合</h4>
+    <p>Kubernetes が注文用 ServiceAccount に発行し、Pod に投影した短命の JWT を使う例です。Keycloak は署名、発行者、宛先、期限と、登録した ServiceAccount の名前を確認します。</p>
+    <pre><code>subject_token    = <b>A</b>
+client_assertion = <b>注文 Pod の JWT</b></code></pre>
+    <p><a href="#kc-pod-credentials" data-pod-credentials>ServiceAccount の設定と交換要求の全体を見る</a></p>
+  </article>
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#te-gate"/></svg><b>私の証明を見せても、注文 Pod から来たとは分からないね。</b></div>
+    <h4>共有 Gateway 自身が認証する場合</h4>
+    <p>Gateway の ServiceAccount や証明書が示すのは Gateway の身元です。たとえば注文 Pod と Gateway の間でも相互 TLS を使い、Gateway が検証した接続元と、選んでよい交換用 client を対応付けます。</p>
+    <pre><code>注文 Pod → Gateway   <b>注文 Pod の身元を確認</b>
+Gateway → Keycloak  <b>交換用 client を認証</b></code></pre>
+    <p>外から届いた <code>X-Source-Namespace</code> の値だけでは、注文 Pod の証明にはなりません。</p>
+  </article>
+</div>
+<details><summary>固定 secret を配らない方法　秘密鍵、相互 TLS、SPIFFE</summary>
+  <dl class="te-terms">
+    <div><dt>署名した JWT</dt><dd><code>private_key_jwt</code> ではクライアントが秘密鍵で短命の証明に署名し、認可サーバーが公開鍵で確認します。秘密鍵を持つ側で保護と更新が必要です。</dd></div>
+    <div><dt>相互 TLS</dt><dd>認可サーバーとの TLS 接続でクライアント証明書と秘密鍵の所持を示します。認可サーバーに証明書とクライアントの対応を登録します。</dd></div>
+    <div><dt>SPIFFE と SPIRE</dt><dd>SPIFFE は、たとえば <code>spiffe://example.org/ns/orders/sa/orders-bff</code> というワークロードの ID と、その証明書類（SVID）の仕組みを定めています。実装の一つが SPIRE。アプリは Workload API を通じて X.509 証明書や JWT を受け取れます。OAuth の認証に使うには、発行元・ID・認証方式を認可サーバー側でも受け入れる必要があります。</dd></div>
+  </dl>
+  <p>Basic はヘッダー、<code>client_secret_post</code> はフォームで共有 secret を送ります。<a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.5">RFC 9700 §2.5</a> は、認可サーバー側でクライアントと秘密を共有せずに済む非対称鍵での認証を勧めています。どの方式でも、期限が切れた資格情報を使い続けないよう更新後の値を読み込みます。</p>
+  <p class="source-links"><a href="https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2">RFC 7523</a> · <a href="https://www.rfc-editor.org/rfc/rfc8705.html#section-2">RFC 8705</a> · <a href="https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/">SPIFFE の ID と SVID</a></p>
+</details>
+<h3 id="mesh-routes">注文チームがルールを置くのは、どの Namespace？</h3>
+<p>在庫の Service は <code>inventory</code>、注文 Pod は <code>orders</code> にあります。在庫チームが全員に適用するルールと、注文チームだけが必要とするルールを分けてみます。</p>
+<div class="te-pair">
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-warehouse-yes"/></svg><b>どのチームから来ても、在庫の読み取りはこちらへ。</b></div>
+    <h4>Producer Route　宛先のチームが管理</h4>
+    <pre><code>metadata:
+  namespace: <b>inventory</b>
+spec:
+  parentRefs:
+    - { group: "", kind: Service, name: stock }</code></pre>
+    <p>Service と同じ Namespace にある HTTPRoute。どの Namespace からこの Service を呼んでも適用されます。</p>
+  </article>
+  <article class="te-cell">
+    <div class="te-voice"><svg viewBox="0 0 62 60" aria-hidden="true"><use href="#cc-order"/></svg><b>注文画面では、在庫の返事を待つ時間を短くしたい。</b></div>
+    <h4>Consumer Route　呼び出すチームが管理</h4>
+    <pre><code>metadata:
+  namespace: <b>orders</b>
+spec:
+  parentRefs:
+    - { group: "", kind: Service,
+        name: stock, namespace: inventory }</code></pre>
+    <p>別の Namespace にある Service を親にした HTTPRoute。対象は <code>orders</code> 内の送信元です。同じ Namespace の別の Pod も含まれます。</p>
+  </article>
+</div>
+<p><span class="origin-tag origin-spec">Gateway API</span>これは <a href="https://gateway-api.sigs.k8s.io/docs/mesh/mesh-overview/">サービスメッシュ向けの仕様（GAMMA）</a>での例です。抜粋はルートの適用範囲を示しています。親が Gateway の HTTPRoute や、単に Namespace 内に置いたポリシーに、この送信元の制限が自動で付くわけではありません。</p>
+<details><summary>agentgateway の Service 向け設定を注文専用にできる？</summary>
+  <p><span class="origin-tag origin-product">実装例</span><a href="https://agentgateway.dev/docs/kubernetes/latest/documentation/security/backend-authn/token-exchange/standard/">agentgateway の例</a>では <code>AgentgatewayPolicy</code> の <code>targetRefs</code> で Service を指定し、<code>backend.auth.oauthTokenExchange</code> に発行先や要求する宛先を設定します。Service を選んだだけでは、注文と入荷は同じ転送先です。</p>
+  <p>二つのルートに分けても、入荷専用ルートを注文 Pod が呼べるままでは区別できません。受信時にトークンや通信相手を検証し、どのルートを使えるかを制限してから、転送時の交換条件を選びます。</p>
+</details>
+<details id="envoy-proposal"><summary>設計案　Envoy Gateway で、注文チームに交換を許す範囲を決める</summary>
+  <p><span class="origin-tag origin-config">独自の拡張案</span>以下は Envoy Gateway 向けに検討している API の抜粋です。この例の <code>tokenExchangeClients</code> と <code>tokenExchange</code> は提案中の項目で、既存の Gateway API の仕様外です。</p>
+  <div class="te-pair">
+    <article class="te-cell">
+      <h4>管理者が登録する上限　EnvoyProxy</h4>
+      <pre><code>spec:
+  tokenExchangeClients:
+    - name: <b>orders-reader</b>
+      clientID: orders-bff
+      tokenEndpoint: https://id.example.com/realms/workshop/protocol/openid-connect/token
+      clientAuthentication:
+        method: client_secret_basic
+        secretRef: { name: orders-oauth }
+      allowedRequests:
+        - namespace: orders
+          audience: inventory-api
+          scopes: [inventory.read]</code></pre>
+      <p>資格情報と送信先 URL は管理者が管理します。<code>orders</code> にあるフィルターには、在庫の読み取りだけを許します。</p>
+    </article>
+    <article class="te-cell">
+      <h4>注文チームからの要求　HTTPRouteFilter</h4>
+      <pre><code>metadata:
+  name: read-stock
+  namespace: orders
+spec:
+  credentialInjection:
+    overwrite: true
+    credential:
+      tokenExchange:
+        clientRef: { name: <b>orders-reader</b> }
+        audience: inventory-api
+        scopes: [inventory.read]</code></pre>
+      <p>注文チームは HTTPRoute の <code>ExtensionRef</code> でこのフィルターを参照します。宛先と要求する全 scope が同じ許可項目に収まる必要があります。</p>
+    </article>
+  </div>
+  <p>ここでの <code>namespace</code> はフィルターの置き場所です。実際に送ってきた Pod の身元は別に確かめます。</p>
+  <p>たとえば Istio が処理する Consumer Route に、<a href="https://gateway.envoyproxy.io/docs/api/extension_types/#httproutefilter">Envoy Gateway 独自の HTTPRouteFilter</a> を書いても、Istio 側がその参照を解釈してプロキシを設定しなければ交換は動きません。</p>
+  <h4>Gateway Pod の中で、いつ A を B に替える？</h4>
+  <ol>
+    <li>Envoy Gateway のコントローラーが許可範囲を確認し、xDS で Envoy に設定を配ります。Envoy は選んだ転送先に対応する交換設定を使います。</li>
+    <li>Envoy が同じ Pod の交換用コンテナを Unix ソケット経由で呼びます。使うのは外部認可の gRPC API（<code>ext_authz</code>）。コンテナは注文用 client として Keycloak に A を送り、B を受け取ります。</li>
+    <li>成功時だけ Envoy が <code>Authorization</code> を B で置き換えて在庫 API に送ります。認可サーバーがタイムアウトしたり、不正な応答を返したりした場合は転送を止めます。</li>
+  </ol>
+  <p>B を再利用する場合、宛先だけをキーにすると Alice の B を別の利用者に渡しかねません。発行者、交換用 client、交換元トークンの識別情報、宛先、scope など、発行結果を左右する条件を区別し、有効期限や失効も考慮します。</p>
+  <p><strong>この共有 Gateway 案の満足度は 7/10。</strong>注文チームが secret を扱わずに要求を書けます。反面、Gateway に資格情報が集まります。異なる送信元が同じ宛先にアクセスしたときの分離、転送先の切り替え、鍵の更新中の挙動は、この図では検証できていません。</p>
+</details>
+<p class="mini-nav"><strong>この注文 API なら、アプリから直接交換します。</strong>注文のどの処理で在庫が必要かが分かり、注文用 client をほかのサービスと分けられます。次は、Keycloak にこの交換を許す設定を見てみましょう。</p>
+</section>
 <section id="setup" class="chapter">
 <header class="chapter-head"><div class="chapter-kicker">Keycloak / Standard Token Exchange V2</div><h2>Keycloak で交換を提供する</h2>
 <p><span class="origin-tag origin-product">Keycloak の実装</span> Keycloak 26.8.2 の Standard Token Exchange V2 を使います。目標は、注文 API が Alice の注文を処理するときに、在庫 API で読み取りに使えるトークンを受け取れるようにすることです。</p></header>
@@ -3450,7 +4066,7 @@ audience             = inventory-api</code></pre></details>
 </details>
 <p class="source-links"><a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-2.2.1">RFC 8693 の成功応答</a> · <a href="https://www.keycloak.org/securing-apps/oidc-layers">Keycloak の endpoint 一覧</a> · <a href="https://github.com/keycloak/keycloak/blob/26.8.2/docs/guides/securing-apps/token-exchange.adoc">Keycloak 26.8.2 の要求・応答の型</a></p>
 </div></div></div>
-<details><summary>交換を依頼するサーバーと、利用者に代わって行動する主体</summary><p>この例で認可サーバーに接続するのは <code>orders-bff</code> です。注文 API は自分の資格情報で接続し、Alice のトークンを <code>subject_token</code> に入れます。RFC 8693 は代理で行動する主体を伝える任意の <code>actor_token</code> と、発行した JWT にその主体を表す <code>act</code> claim も定義しています。client 認証をしただけで <code>act</code> が付くわけではありません。ここで取り上げた Keycloak の標準交換例は <code>actor_token</code> を使いません。<a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1">RFC 8693 §4.1</a></p></details>
+<p><a href="#delegation">クライアント認証と代理人の違いを、2 枚の JWT で比べる ↑</a></p>
 <p class="mini-nav"><strong>注文 API と在庫 API の設計の満足度は 8/10。</strong> Alice の要求を在庫 API まで追跡でき、各 API は自分宛てのトークンで操作を判定できます。交換には Keycloak への通信が一往復増えます。教材の HCL は Terraform 1.13.2 と provider 5.11.0 で <code>validate</code> を通しました。実際に Alice でログインし、A を B に交換して在庫 API を呼ぶところは未検証です。</p><script>
 (() => {
   const map = document.getElementById('kc-map');
